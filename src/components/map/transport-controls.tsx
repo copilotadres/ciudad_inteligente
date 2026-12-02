@@ -4,8 +4,10 @@ import { transportModes, transportSource, type MapPoint, type TransportMode, typ
 
 import { formatTransportDistance, nearestTransportStops } from "@/services/transport-proximity";
 
-export function TransportControls({ enabled, toggle, mode, chooseMode, selected, select, snapshot, proximityPoint, pickingPoint, startPicking, clearPoint }: {
+export function TransportControls({ enabled, loading, error, toggle, mode, chooseMode, selected, select, snapshot, proximityPoint, pickingPoint, startPicking, clearPoint }: {
   enabled: boolean;
+  loading: boolean;
+  error: boolean;
   toggle: (enabled: boolean) => void;
   mode: TransportMode;
   chooseMode: (mode: TransportMode) => void;
@@ -22,11 +24,13 @@ export function TransportControls({ enabled, toggle, mode, chooseMode, selected,
   return (
     <section aria-label="Transporte" className="border-t border-stone-200 pt-3">
       <label className="flex items-center gap-2 text-sm font-semibold">
-        <input type="checkbox" checked={enabled} onChange={(event) => toggle(event.target.checked)}
+        <input type="checkbox" checked={enabled} disabled={loading} onChange={(event) => toggle(event.target.checked)}
           className="h-4 w-4 accent-emerald-800" />
         Mostrar transporte en el mapa
       </label>
-      {enabled && (
+      {loading && <p role="status" className="mt-2 text-sm text-stone-600">Cargando paradas de transporte…</p>}
+      {error && <p role="status" className="mt-2 text-sm text-red-800">No se pudieron cargar las paradas. Marca la casilla para intentarlo de nuevo.</p>}
+      {enabled && !loading && !error && (
         <div className="mt-3">
           <label htmlFor="transport-mode" className="text-sm font-medium">Tipo de transporte</label>
           <select id="transport-mode" value={mode} onChange={(event) => chooseMode(event.target.value as TransportMode)}
