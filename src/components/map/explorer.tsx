@@ -6,11 +6,10 @@ import { useEffect, useMemo, useState } from "react";
 import { CopyPageLink } from "@/components/copy-page-link";
 import { matchesTerritory, resolvePopulationYear, territoryKinds, type TerritoryCollection, type TerritoryKind } from "@/config/map";
 
-import transportData from "../../../public/datos/transport-osm.json";
 import type { MapPoint, TransportMode, TransportSnapshot, TransportStop } from "@/config/transport";
 import { TransportControls } from "./transport-controls";
 
-const transport = transportData as TransportSnapshot;
+const emptyTransport: TransportSnapshot = { sourceTimestamp: "", license: "", stops: [] };
 
 const BaseMap = dynamic(() => import("./base-map"), {
   ssr: false,
@@ -42,6 +41,9 @@ export default function Explorer() {
   const [status, setStatus] = useState<"loading" | "ready" | "unavailable">("loading");
   const [query, setQuery] = useState("");
   const [showTransport, setShowTransport] = useState(false);
+  const [transport, setTransport] = useState<TransportSnapshot>(emptyTransport);
+  const [transportLoading, setTransportLoading] = useState(false);
+  const [transportError, setTransportError] = useState(false);
   const [transportMode, setTransportMode] = useState<TransportMode>("metro");
   const [selectedStop, setSelectedStop] = useState<TransportStop>();
   const [proximityPoint, setProximityPoint] = useState<MapPoint>();
@@ -131,6 +133,31 @@ export default function Explorer() {
     updateMapUrl({ tipo: value === "comuna" ? null : value, zona: null, barrioRuido: null });
   }
 
+  async function toggleTransport(enabled: boolean) {
+    if (!enabled) {
+      setShowTransport(false);
+      setSelectedStop(undefined);
+      setPickingPoint(false);
+      setProximityPoint(undefined);
+      return;
+    }
+
+    setShowTransport(true);
+    if (transport.stops.length > 0) return;
+    setTransportLoading(true);
+    setTransportError(false);
+    try {
+      const response = await fetch("/datos/transport-osm.json", { cache: "force-cache" });
+      if (!response.ok) throw new Error("No se pudieron cargar las paradas de transporte.");
+      setTransport(await response.json() as TransportSnapshot);
+    } catch {
+      setShowTransport(false);
+      setTransportError(true);
+    } finally {
+      setTransportLoading(false);
+    }
+  }
+
   return (
     <div className="grid gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
       <section aria-label="Explorar territorios" className="col-start-1 row-start-2 flex min-w-0 flex-col gap-4 rounded-2xl border border-stone-200 bg-white p-4 lg:row-start-1">
@@ -194,12 +221,8 @@ export default function Explorer() {
             ))}
           </ul>
         )}
-        <TransportControls enabled={showTransport}
-          toggle={(enabled) => {
-            setShowTransport(enabled);
-            setSelectedStop(undefined);
-            if (!enabled) { setPickingPoint(false); setProximityPoint(undefined); }
-          }}
+        <TransportControls enabled={showTransport} loading={transportLoading} error={transportError}
+          toggle={toggleTransport}
           mode={transportMode} chooseMode={(mode) => { setTransportMode(mode); setSelectedStop(undefined); }}
           selected={selectedStop} select={setSelectedStop} snapshot={transport}
           proximityPoint={proximityPoint} pickingPoint={pickingPoint} startPicking={() => setPickingPoint(true)}

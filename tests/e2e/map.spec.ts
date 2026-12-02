@@ -172,12 +172,19 @@ test("ofrece las proyecciones oficiales aunque no haya conexión a Neon", async 
 });
 
 test("activa las paradas de transporte y filtra modos", async ({ page }) => {
+  const transportRequests: string[] = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/datos/transport-osm.json") transportRequests.push(request.url());
+  });
   await page.goto("/mapa");
   const transport = page.getByRole("region", { name: "Transporte", exact: true });
   const map = page.getByRole("region", { name: "Mapa interactivo de Medellín" });
   const toggle = transport.getByLabel("Mostrar transporte en el mapa");
   await expect(map.locator(".transport-stop")).toHaveCount(0);
+  await page.waitForLoadState("networkidle");
+  expect(transportRequests).toHaveLength(0);
   await toggle.check();
+  await expect.poll(() => transportRequests.length).toBe(1);
   await expect(transport.getByRole("button", { name: "Parque Berrío", exact: true })).toBeVisible();
   await expect(map.locator(".transport-stop").first()).toBeVisible();
   await transport.getByRole("button", { name: "Parque Berrío", exact: true }).click();
@@ -189,6 +196,26 @@ test("activa las paradas de transporte y filtra modos", async ({ page }) => {
   await expect(transport.getByRole("button", { name: "Parque Berrío", exact: true })).toHaveCount(0);
   await toggle.uncheck();
   await expect(map.locator(".transport-stop")).toHaveCount(0);
+});
+
+test("permite reintentar la carga de transporte cuando la referencia no está disponible", async ({ page }) => {
+  let attempts = 0;
+  await page.route("/datos/transport-osm.json", async (route) => {
+    attempts += 1;
+    if (attempts === 1) await route.fulfill({ status: 503, body: "" });
+    else await route.continue();
+  });
+
+  await page.goto("/mapa");
+  const transport = page.getByRole("region", { name: "Transporte", exact: true });
+  const toggle = transport.getByLabel("Mostrar transporte en el mapa");
+  await toggle.check();
+  await expect(transport.getByRole("status")).toHaveText("No se pudieron cargar las paradas. Marca la casilla para intentarlo de nuevo.");
+  await expect(toggle).not.toBeChecked();
+
+  await toggle.check();
+  await expect(transport.getByRole("button", { name: "Parque Berrío", exact: true })).toBeVisible();
+  expect(attempts).toBe(2);
 });
 
 test("ordena paradas cercanas desde un punto y las recalcula al cambiar de modo", async ({ page }) => {
