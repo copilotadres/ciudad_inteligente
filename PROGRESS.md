@@ -2,6 +2,7 @@
 
 ## 2 de diciembre de 2026
 
+- F9-01: se añadió una comprobación CI del manifiesto de Next.js para evitar que las páginas públicas locales y las 20 fichas de ciudad generadas pasen accidentalmente a renderizado bajo demanda. La verificación se ejecuta después del build y no requiere Vercel, Neon, credenciales ni datos territoriales adicionales.
 - `/comparador` deja de leer `searchParams` en el servidor: la vista usa `useSearchParams` dentro de `Suspense`, por lo que su contenido local puede prerenderizarse y los enlaces compartidos siguen restaurando zonas, año y tasas en el cliente. Los parámetros repetidos, zonas no válidas o iguales conservan los mismos valores de respaldo. Se añadieron pruebas unitarias de esta resolución y se conservan las pruebas de navegador del flujo y los deep links.
 
 ## 25 de noviembre de 2026

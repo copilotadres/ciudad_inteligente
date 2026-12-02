@@ -25,6 +25,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npm run check:static-routes
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run test:smoke -- --list
       - run: npm run test:e2e

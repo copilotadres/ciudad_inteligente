@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:smoke": "playwright test --grep @release-smoke",
+    "check:static-routes": "tsx scripts/check-static-routes.ts",
     "geo:import": "tsx scripts/import-geomedellin.ts",
     "check:deployment": "tsx scripts/check-deployment.ts",
     "geo:history": "tsx scripts/geo-sync-history.ts",
