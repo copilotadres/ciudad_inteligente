@@ -14,11 +14,13 @@ import { communeNoiseNames, NeighborhoodNoise } from "./neighborhood-noise";
 const amenityCategories = Object.keys(amenityKinds) as AmenityKind[];
 const modes = Object.keys(transportModes) as TransportMode[];
 
-export function TerritorySummary({ feature, year, onYearChange, transport, noiseNeighborhood, onNoiseNeighborhoodChange }: {
+export function TerritorySummary({ feature, year, onYearChange, transport, transportLoaded, transportError, noiseNeighborhood, onNoiseNeighborhoodChange }: {
   feature: TerritoryFeature;
   year: number;
   onYearChange: (year: number) => void;
   transport: TransportSnapshot;
+  transportLoaded: boolean;
+  transportError: boolean;
   noiseNeighborhood?: string;
   onNoiseNeighborhoodChange: (name: string) => void;
 }) {
@@ -57,9 +59,13 @@ export function TerritorySummary({ feature, year, onYearChange, transport, noise
         {population
           ? `Para ${year} se proyectan ${formatColombianNumber(population.projected)} habitantes. `
           : "La serie consultada no tiene proyección de población para esta zona y año. "}
-        {mappedPlaces === undefined
-          ? `OpenStreetMap registra ${formatColombianNumber(facts.transport.total)} puntos de transporte dentro del límite mostrado.`
-          : `Dentro del límite mostrado, OpenStreetMap registra ${formatColombianNumber(facts.transport.total)} puntos de transporte y ${formatColombianNumber(mappedPlaces)} lugares con nombre entre bibliotecas y parques.`}
+        {transportLoaded
+          ? mappedPlaces === undefined
+            ? `OpenStreetMap registra ${formatColombianNumber(facts.transport.total)} puntos de transporte dentro del límite mostrado.`
+            : `Dentro del límite mostrado, OpenStreetMap registra ${formatColombianNumber(facts.transport.total)} puntos de transporte y ${formatColombianNumber(mappedPlaces)} lugares con nombre entre bibliotecas y parques.`
+          : transportError
+            ? "No se pudieron cargar los puntos de transporte."
+            : "Cargando los puntos de transporte."}
       </p>
       {properties.updatedAt && (
         <p className="mt-1">Datos del {new Intl.DateTimeFormat("es-CO", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(properties.updatedAt))}</p>
@@ -123,17 +129,21 @@ export function TerritorySummary({ feature, year, onYearChange, transport, noise
 
       <div className="mt-3 border-t border-emerald-200 pt-3">
         <h3 className="font-semibold">Transporte dentro de la zona</h3>
-        {facts.transport.total > 0 ? (
+        {transportLoaded && facts.transport.total > 0 ? (
           <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1" aria-label="Puntos por modo">
             {modes.filter((mode) => facts.transport.byMode[mode] > 0).map((mode) => (
               <li key={mode}>{transportModes[mode].label} · <strong>{formatColombianNumber(facts.transport.byMode[mode])}</strong></li>
             ))}
           </ul>
-        ) : <p className="mt-1 text-stone-700">La capa consultada no registra paradas dentro del límite.</p>}
-        <p className="mt-1 text-xs leading-relaxed text-stone-600">
+        ) : transportLoaded
+          ? <p className="mt-1 text-stone-700">La capa consultada no registra paradas dentro del límite.</p>
+          : <p className="mt-1 text-stone-700">
+            {transportError ? "No se pudieron cargar las paradas de transporte." : "Cargando paradas de transporte…"}
+          </p>}
+        {transportLoaded && <p className="mt-1 text-xs leading-relaxed text-stone-600">
           Puntos de <a className="underline" href={facts.transport.source.url}>OpenStreetMap</a>{" "}
           dentro del límite del mapa, con corte {facts.transport.source.timestamp.slice(0, 10)}.
-        </p>
+        </p>}
       </div>
 
       <section aria-label="Servicios y espacios de la zona" className="mt-3 border-t border-emerald-200 pt-3">

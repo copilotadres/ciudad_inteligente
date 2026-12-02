@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CopyPageLink } from "@/components/copy-page-link";
 import { matchesTerritory, resolvePopulationYear, territoryKinds, type TerritoryCollection, type TerritoryKind } from "@/config/map";
 
@@ -42,8 +42,10 @@ export default function Explorer() {
   const [query, setQuery] = useState("");
   const [showTransport, setShowTransport] = useState(false);
   const [transport, setTransport] = useState<TransportSnapshot>(emptyTransport);
+  const [transportLoaded, setTransportLoaded] = useState(false);
   const [transportLoading, setTransportLoading] = useState(false);
   const [transportError, setTransportError] = useState(false);
+  const transportRequest = useRef<Promise<boolean> | null>(null);
   const [transportMode, setTransportMode] = useState<TransportMode>("metro");
   const [selectedStop, setSelectedStop] = useState<TransportStop>();
   const [proximityPoint, setProximityPoint] = useState<MapPoint>();
@@ -100,6 +102,38 @@ export default function Explorer() {
   const unavailableKinds = kinds.filter((value) => coverage.get(value) === 0);
   const current = selected && visible.features.includes(selected) ? selected : undefined;
 
+  const loadTransport = useCallback(() => {
+    if (transportLoaded) return Promise.resolve(true);
+    if (transportRequest.current) return transportRequest.current;
+
+    setTransportLoading(true);
+    setTransportError(false);
+    const request = fetch("/datos/transport-osm.json", { cache: "force-cache" })
+      .then((response) => {
+        if (!response.ok) throw new Error("No se pudieron cargar las paradas de transporte.");
+        return response.json() as Promise<TransportSnapshot>;
+      })
+      .then((snapshot) => {
+        setTransport(snapshot);
+        setTransportLoaded(true);
+        return true;
+      })
+      .catch(() => {
+        setTransportError(true);
+        return false;
+      })
+      .finally(() => {
+        transportRequest.current = null;
+        setTransportLoading(false);
+      });
+    transportRequest.current = request;
+    return request;
+  }, [transportLoaded]);
+
+  useEffect(() => {
+    if (selected) void loadTransport();
+  }, [selected, loadTransport]);
+
   function selectZone(feature: TerritoryFeature) {
     setSelected(feature);
     setSelectedStop(undefined);
@@ -143,19 +177,7 @@ export default function Explorer() {
     }
 
     setShowTransport(true);
-    if (transport.stops.length > 0) return;
-    setTransportLoading(true);
-    setTransportError(false);
-    try {
-      const response = await fetch("/datos/transport-osm.json", { cache: "force-cache" });
-      if (!response.ok) throw new Error("No se pudieron cargar las paradas de transporte.");
-      setTransport(await response.json() as TransportSnapshot);
-    } catch {
-      setShowTransport(false);
-      setTransportError(true);
-    } finally {
-      setTransportLoading(false);
-    }
+    if (!await loadTransport()) setShowTransport(false);
   }
 
   return (
@@ -201,11 +223,12 @@ export default function Explorer() {
             )}
             <p className="mt-2 text-stone-700">
               Solo se muestran límites habilitados para publicación y con licencia registrada. Consulta{" "}
-              <Link href="/datos" className="font-semibold underline underline-offset-2">fuentes y licencias</Link>.
+              <Link href="/datos" prefetch={false} className="font-semibold underline underline-offset-2">fuentes y licencias</Link>.
             </p>
           </section>
         )}
         {current && <TerritorySummary feature={current} year={projectionYear} onYearChange={changeProjectionYear} transport={transport}
+          transportLoaded={transportLoaded} transportError={transportError}
           noiseNeighborhood={noiseNeighborhood} onNoiseNeighborhoodChange={changeNoiseNeighborhood} />}
         <CopyPageLink key={JSON.stringify([kind, query, projectionYear, selected && zoneKey(selected), noiseNeighborhood])}
           label="Copiar enlace del mapa" disabled={status !== "ready"} />
