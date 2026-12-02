@@ -138,6 +138,10 @@ test("filtra por nombre y selecciona la ficha desde el polígono y el teclado", 
 });
 
 test("ofrece las proyecciones oficiales aunque no haya conexión a Neon", async ({ page, request }) => {
+  const transportRequests: string[] = [];
+  page.on("request", (transportRequest) => {
+    if (new URL(transportRequest.url()).pathname === "/datos/transport-osm.json") transportRequests.push(transportRequest.url());
+  });
   const response = await request.get("/api/territories");
   expect(response.ok()).toBe(true);
   const { features } = await response.json() as TerritoryCollection;
@@ -150,6 +154,7 @@ test("ofrece las proyecciones oficiales aunque no haya conexión a Neon", async 
   await expect(coverage).toContainText("Vereda: 0");
   await expect(coverage).toContainText("Sin límites publicados para Barrio y Vereda.");
   await page.getByRole("button", { name: "Popular", exact: true }).click();
+  await expect.poll(() => transportRequests.length).toBe(1);
   const detail = page.getByRole("region", { name: "Ficha territorial" });
   await detail.getByLabel("Año de proyección").selectOption("2026");
   await expect(detail).toContainText("157.097 habitantes proyectados");
@@ -209,7 +214,7 @@ test("permite reintentar la carga de transporte cuando la referencia no está di
   await page.goto("/mapa");
   const transport = page.getByRole("region", { name: "Transporte", exact: true });
   const toggle = transport.getByLabel("Mostrar transporte en el mapa");
-  await toggle.check();
+  await toggle.click();
   await expect(transport.getByRole("status")).toHaveText("No se pudieron cargar las paradas. Marca la casilla para intentarlo de nuevo.");
   await expect(toggle).not.toBeChecked();
 
