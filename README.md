@@ -63,6 +63,8 @@ La prueba de humo verifica sus tipos de contenido y que cada URL del sitemap sea
 
 El paquete local de referencia incluye 21 límites: 16 comunas y 5 corregimientos, derivados del producto DANE–Medellín de 2020 con licencia CC BY-SA 4.0; no incluye límites de barrios ni veredas. OSM no ha acreditado cobertura completa y las alternativas catastrales siguen pendientes de validación de vigencia, clasificación y códigos. La API solo suma otros polígonos habilitados para publicación y con licencia registrada; el mapa cuenta los resultados recibidos y señala los tipos sin límites. Consulta el [catálogo de fuentes](docs/DATA_SOURCES.md); el [plan original](PLAN.md) conserva los criterios para ampliar la cartografía.
 
+Cuando faltan barrios o veredas, el mapa enlaza al visor municipal externo para consulta. El servicio declara actualización de 2014 y no acredita una licencia para reutilizar sus polígonos; por eso no se copian a este proyecto. Los límites locales de comunas y corregimientos siguen disponibles.
+
 Si se incorpora Neon a la publicación:
 
 - [ ] Probar DATABASE_URL con un login del rol ciudad_reader en la base de producción.

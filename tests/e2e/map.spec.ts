@@ -153,6 +153,10 @@ test("ofrece las proyecciones oficiales aunque no haya conexión a Neon", async 
   await expect(coverage).toContainText("Barrio: 0");
   await expect(coverage).toContainText("Vereda: 0");
   await expect(coverage).toContainText("Sin límites publicados para Barrio y Vereda.");
+  const externalBoundaries = coverage.getByRole("link", { name: "Consultar barrios y veredas en ArcGIS" });
+  await expect(externalBoundaries).toHaveAttribute("target", "_blank");
+  await expect(externalBoundaries).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(externalBoundaries).toHaveAttribute("href", /VC_Limite_Politico_Admtivo/);
   await page.getByRole("button", { name: "Popular", exact: true }).click();
   await expect.poll(() => transportRequests.length).toBe(1);
   const detail = page.getByRole("region", { name: "Ficha territorial" });
