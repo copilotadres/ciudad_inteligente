@@ -2,6 +2,7 @@ import type { FeatureCollection, Polygon, MultiPolygon } from "geojson";
 
 export const populationMetadata = "https://www.medellin.gov.co/giscatalogacion/srv/api/records/ec0cb4a3-5774-4eb3-8cd4-d0b4ec1c6682";
 export const sourceLicense = "https://creativecommons.org/licenses/by-sa/4.0/";
+export const municipalBoundaryViewerUrl = "https://www.arcgis.com/apps/mapviewer/index.html?url=https://www.medellin.gov.co/servidormapas/rest/services/mapas_nacionales/VC_Limite_Politico_Admtivo/MapServer&source=sd";
 
 export const medellinBounds = { west: -75.74, south: 6.12, east: -75.45, north: 6.41 };
 export const territoryKinds = {

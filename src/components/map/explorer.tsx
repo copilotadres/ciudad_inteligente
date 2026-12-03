@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CopyPageLink } from "@/components/copy-page-link";
-import { matchesTerritory, resolvePopulationYear, territoryKinds, type TerritoryCollection, type TerritoryKind } from "@/config/map";
+import { matchesTerritory, municipalBoundaryViewerUrl, resolvePopulationYear, territoryKinds, type TerritoryCollection, type TerritoryKind } from "@/config/map";
 
 import type { MapPoint, TransportMode, TransportSnapshot, TransportStop } from "@/config/transport";
 import { TransportControls } from "./transport-controls";
@@ -219,6 +219,17 @@ export default function Explorer() {
             {unavailableKinds.length > 0 && (
               <p className="mt-2 text-stone-700">
                 Sin límites publicados para {unavailableKinds.map((value) => territoryKinds[value]).join(" y ")}.
+              </p>
+            )}
+            {unavailableKinds.some((value) => value === "barrio" || value === "vereda") && (
+              <p className="mt-2 text-stone-700">
+                El visor municipal externo declara actualización del 17 de diciembre de 2014 y no acredita una licencia
+                de reutilización para estos polígonos.{" "}
+                <a href={municipalBoundaryViewerUrl} target="_blank" rel="noopener noreferrer"
+                  className="font-semibold underline underline-offset-2">
+                  Consultar barrios y veredas en ArcGIS
+                </a>
+                . Estos límites no se copian al mapa de esta aplicación.
               </p>
             )}
             <p className="mt-2 text-stone-700">
