@@ -150,6 +150,11 @@ test("encuentra el ruido diurno y nocturno de un barrio con su fuente", async ({
   await page.goto("/");
   await page.getByRole("link", { name: "Ruido ambiental", exact: true }).click();
   const search = page.getByRole("searchbox", { name: "Buscar barrio" });
+  const table = page.getByRole("table", { name: "Indicadores de ruido de día y noche por barrio" });
+  await expect(table.getByRole("row")).toHaveCount(21);
+  await expect(page.getByRole("status")).toHaveText("Registros 1 a 20 de 270");
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await expect(page.getByRole("status")).toHaveText("Registros 21 a 40 de 270");
   await search.fill("andalucia");
   const row = page.getByRole("row", { name: /Andalucía/ });
   await expect(row.getByRole("cell")).toHaveText(["60,53", "57,31"]);
