@@ -58,9 +58,15 @@ async function checkDatabase({ key, role, direct }: (typeof checks)[number]) {
 async function main() {
   const args = process.argv.slice(2);
   const publicOnly = args.length === 1 && args[0] === "--public";
-  if (args.length && !publicOnly) {
-    console.error("Uso: npm run check:deployment -- [--public]");
+  const publicLocal = args.length === 1 && args[0] === "--public-local";
+  if (args.length && !publicOnly && !publicLocal) {
+    console.error("Uso: npm run check:deployment -- [--public | --public-local]");
     process.exitCode = 1;
+    return;
+  }
+  if (publicLocal) {
+    console.log("Publicación con datos incluidos: deja DATABASE_URL sin configurar en Vercel.");
+    console.log("Este modo no carga .env ni comprueba conexiones. Verifica la compilación y el smoke público.");
     return;
   }
   if (existsSync(".env")) process.loadEnvFile(".env");
@@ -91,10 +97,10 @@ async function main() {
   const sync = Boolean(process.env.SYNC_SECRET?.trim());
   console.log("SYNC_SECRET — " + (sync ? "presente, pendiente de prueba funcional" : "pendiente para sincronización automática"));
 
-  console.log(ready
-    ? "Conexiones verificadas. Revisa publicación y pruebas antes de desplegar."
-    : "Configuración de base de datos pendiente. Mantén el despliegue en espera.");
-  if (!ready) process.exitCode = 1;
+  console.log(ready && sync
+    ? "Conexiones y presencia de la clave verificadas. Falta probar la sincronización."
+    : "Configuración pendiente para operar Neon y sincronizar.");
+  if (!ready || !sync) process.exitCode = 1;
 }
 
 main().catch(() => {
