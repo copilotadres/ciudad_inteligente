@@ -25,14 +25,40 @@ const CityMap = dynamic(() => import("./city-map"), {
   loading: () => <p className="p-4 text-sm text-stone-700">Cargando mapa…</p>,
 });
 
-export function CityMapPanel({ name, center, stations, noiseEnabled }: { name: string; center: readonly [number, number]; stations?: CityStation[]; noiseEnabled: boolean }) {
+export function CityMapPanel({ name, center, stationCount, noiseEnabled }: { name: string; center: readonly [number, number]; stationCount?: number; noiseEnabled: boolean }) {
   const params = useSearchParams();
   const linkedPoint = noiseEnabled ? readNoisePoint(params) : undefined;
-  const [showStations, setShowStations] = useState(true);
+  const [showStations, setShowStations] = useState(false);
+  const [stations, setStations] = useState<CityStation[]>();
+  const [stationStatus, setStationStatus] = useState<"loading" | "error">();
   const [picking, setPicking] = useState<MapQuery>();
   const [localSelection, setSelection] = useState<Selection | null>();
   const selection = localSelection === undefined && linkedPoint ? { point: linkedPoint, query: "noise" as const } : localSelection;
   const nearby = selection?.query === "stations" && stations ? nearestTransportStops(selection.point, stations) : [];
+
+  async function toggleStations(checked: boolean) {
+    if (!checked) {
+      setShowStations(false);
+      if (selection?.query === "stations") setSelection(null);
+      if (picking === "stations") setPicking(undefined);
+      return;
+    }
+    if (stations) {
+      setShowStations(true);
+      return;
+    }
+
+    setStationStatus("loading");
+    try {
+      const response = await fetch("/datos/bogota-transmilenio.json", { cache: "force-cache" });
+      if (!response.ok) throw new Error("Station data unavailable");
+      setStations(await response.json());
+      setShowStations(true);
+      setStationStatus(undefined);
+    } catch {
+      setStationStatus("error");
+    }
+  }
 
   function clearPoint() {
     setSelection(null);
@@ -43,7 +69,7 @@ export function CityMapPanel({ name, center, stations, noiseEnabled }: { name: s
   }
   return (
     <div className="mt-6">
-      {(stations || noiseEnabled) && (
+      {(stationCount || noiseEnabled) && (
         <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-emerald-950">
           {noiseEnabled && (
             <button type="button" onClick={() => setPicking(picking === "noise" ? undefined : "noise")}
@@ -51,16 +77,14 @@ export function CityMapPanel({ name, center, stations, noiseEnabled }: { name: s
               {picking === "noise" ? "Cancelar consulta de ruido" : "Consultar ruido en un punto"}
             </button>
           )}
-          {stations && <label className="flex items-center gap-2 font-semibold">
-            <input type="checkbox" checked={showStations} onChange={(event) => {
-              setShowStations(event.target.checked);
-              if (!event.target.checked) {
-                if (selection?.query === "stations") setSelection(null);
-                if (picking === "stations") setPicking(undefined);
-              }
-            }} />
-            Estaciones troncales de TransMilenio ({stations.length})
+          {stationCount && <label className="flex items-center gap-2 font-semibold">
+            <input type="checkbox" checked={showStations || stationStatus === "loading"} disabled={stationStatus === "loading"}
+              onChange={(event) => void toggleStations(event.target.checked)} />
+            Estaciones troncales de TransMilenio ({stationCount})
           </label>}
+          {stationStatus && <p role="status">
+            {stationStatus === "loading" ? "Cargando estaciones…" : "No se pudieron cargar las estaciones. Activa la capa para reintentar."}
+          </p>}
           {stations && showStations && (
             <button type="button" onClick={() => setPicking(picking === "stations" ? undefined : "stations")} className="rounded-lg border border-emerald-800 px-3 py-2 font-medium">
               {picking === "stations" ? "Cancelar selección" : "Buscar estaciones cercanas"}

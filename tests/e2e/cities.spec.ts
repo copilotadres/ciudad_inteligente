@@ -124,6 +124,10 @@ test("consulta una banda de ruido y comparte el punto con su jornada", async ({ 
 });
 
 test("abre el mapa y la fuente de Bogotá desde el directorio nacional", async ({ page }) => {
+  let stationRequests = 0;
+  page.on("request", (request) => {
+    if (request.url().endsWith("/datos/bogota-transmilenio.json")) stationRequests++;
+  });
   await page.goto("/");
   await page.getByRole("link", { name: "Ciudades de Colombia" }).click();
   for (const city of ["Medellín", "Bogotá", "Cali", "Barranquilla", "Cartagena", "Bucaramanga"]) {
@@ -137,7 +141,12 @@ test("abre el mapa y la fuente de Bogotá desde el directorio nacional", async (
   await expect(map.getByRole("button", { name: "Alejar" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Datos abiertos de Bogotá" })).toHaveAttribute("href", "https://datosabiertos.bogota.gov.co/");
   const toggle = page.getByRole("checkbox", { name: "Estaciones troncales de TransMilenio (145)" });
-  await expect(toggle).toBeChecked();
+  await expect(toggle).not.toBeChecked();
+  await expect(page.locator(".city-transit-stop")).toHaveCount(0);
+  expect(stationRequests).toBe(0);
+  const stationResponse = page.waitForResponse((response) => response.url().endsWith("/datos/bogota-transmilenio.json"));
+  await toggle.check();
+  expect((await stationResponse).ok()).toBe(true);
   await expect(page.locator(".city-transit-stop")).toHaveCount(145);
   await page.getByRole("button", { name: "Buscar estaciones cercanas" }).click();
   await page.getByRole("button", { name: "Usar centro del mapa" }).click();
@@ -147,4 +156,7 @@ test("abre el mapa y la fuente de Bogotá desde el directorio nacional", async (
   await toggle.uncheck();
   await expect(page.locator(".city-transit-stop")).toHaveCount(0);
   await expect(nearby).toHaveCount(0);
+  await toggle.check();
+  await expect(page.locator(".city-transit-stop")).toHaveCount(145);
+  expect(stationRequests).toBe(1);
 });

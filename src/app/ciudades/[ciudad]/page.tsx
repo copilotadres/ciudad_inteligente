@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { additionalCities } from "@/config/cities";
 import { cityInflation } from "@/data/city-inflation";
 import { urbanNoiseExposure } from "@/data/aburra-noise-2022";
-import bogotaStations from "@/data/bogota-transmilenio.json";
+import bogotaStations from "../../../../public/datos/bogota-transmilenio.json";
 import { airQualityArchive, airQualityObservations } from "@/data/aburra-air-2025";
 import { CityMapPanel } from "../city-map-panel";
 
@@ -41,7 +41,7 @@ export default async function CityPage({ params }: CityPageProps) {
       <Link href="/ciudades" className="text-sm font-semibold text-emerald-950 underline underline-offset-4">Ciudades de Colombia</Link>
       <h1 className="mt-4 font-editorial text-4xl tracking-tight text-emerald-950 sm:text-5xl">Mapa de {city.name}</h1>
       <Suspense fallback={<p className="mt-6 h-[55vh] min-h-80 rounded-2xl bg-stone-200 p-4 text-sm">Cargando mapa…</p>}>
-        <CityMapPanel name={city.name} center={city.center} noiseEnabled={city.slug === "bogota"} stations={city.slug === "bogota" ? bogotaStations : undefined} />
+        <CityMapPanel name={city.name} center={city.center} noiseEnabled={city.slug === "bogota"} stationCount={city.slug === "bogota" ? bogotaStations.length : undefined} />
       </Suspense>
       {noise && (
         <section aria-labelledby="local-noise" className="mt-5 border-t border-stone-300 pt-4">
