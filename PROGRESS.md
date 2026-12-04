@@ -1,5 +1,9 @@
 # Progreso
 
+## Cálculo de la ficha al cambiar el año
+
+- F9-01: la ficha reutiliza los resultados espaciales de transporte, bibliotecas y parques al cambiar el año de población. Recalcula esos resultados al cambiar el territorio o los datos cargados, con la misma regla de inclusión espacial.
+
 ## 2 de diciembre de 2026
 
 - F9-01: se añadió una comprobación CI del manifiesto de Next.js para evitar que las páginas públicas locales y las 20 fichas de ciudad generadas pasen accidentalmente a renderizado bajo demanda. La verificación se ejecuta después del build y no requiere Vercel, Neon, credenciales ni datos territoriales adicionales.
