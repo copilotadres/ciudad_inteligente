@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import { populationReference } from "@/data/population";
 import { medellinBounds, type TerritoryCollection } from "@/config/map";
@@ -7,6 +8,7 @@ type TerritoryFeature = TerritoryCollection["features"][number];
 type BoundaryRow = Omit<TerritoryFeature["properties"], "updatedAt"> & Pick<TerritoryFeature, "geometry"> & { updatedAt: Date | null };
 let pool: Pool | undefined;
 let referenceJson: string | undefined;
+let referenceEtag: string | undefined;
 const featureKey = ({ properties }: TerritoryFeature) => properties.kind + ":" + properties.code;
 
 function referenceResponse(maxAge: number, sharedMaxAge: number, staleWhileRevalidate = 0) {
@@ -19,9 +21,22 @@ function referenceResponse(maxAge: number, sharedMaxAge: number, staleWhileReval
   });
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   const connection = process.env.DATABASE_URL?.trim();
-  if (!connection) return referenceResponse(300, 86_400);
+  if (!connection) {
+    referenceJson ??= JSON.stringify(populationReference);
+    const tag = referenceEtag ??= '"' + createHash("sha256").update(referenceJson).digest("hex") + '"';
+    const validators = request.headers.get("if-none-match");
+    if (validators?.trim() === "*" || validators?.split(",").some((value) => value.trim().replace(/^W\//, "") === tag)) {
+      return new Response(null, {
+        status: 304,
+        headers: { ETag: "W/" + tag, "Cache-Control": publicCacheControl(300, 86_400) },
+      });
+    }
+    const response = referenceResponse(300, 86_400);
+    response.headers.set("ETag", "W/" + tag);
+    return response;
+  }
 
   let client: PoolClient | undefined;
   let discard = false;

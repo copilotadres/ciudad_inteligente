@@ -100,6 +100,16 @@ test("la API pública entrega las 21 zonas de referencia con su fuente y licenci
   const repeated = await request.get("/api/territories");
   await expect(repeated).toBeOK();
   expect(await repeated.json()).toEqual(collection);
+
+  if (!process.env.SMOKE_BASE_URL?.trim()) {
+    const etag = response.headers()["etag"];
+    expect(etag).toMatch(/^W\/"[a-f0-9]{64}"$/);
+    const unchanged = await request.get("/api/territories", { headers: { "If-None-Match": etag } });
+    expect(unchanged.status()).toBe(304);
+    expect(unchanged.headers()["etag"]).toBe(etag);
+    expectPublicCache(unchanged);
+    expect(await unchanged.text()).toBe("");
+  }
 });
 
 test("la API pública presenta el catálogo sin credenciales ni Neon", { tag: "@release-smoke" }, async ({ request }) => {
