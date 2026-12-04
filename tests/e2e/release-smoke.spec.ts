@@ -97,6 +97,9 @@ test("la API pública entrega las 21 zonas de referencia con su fuente y licenci
     expect(properties.licenseUrl).toBe(sourceLicense);
     expect(properties.projections).toHaveLength(13);
   }
+  const repeated = await request.get("/api/territories");
+  await expect(repeated).toBeOK();
+  expect(await repeated.json()).toEqual(collection);
 });
 
 test("la API pública presenta el catálogo sin credenciales ni Neon", { tag: "@release-smoke" }, async ({ request }) => {

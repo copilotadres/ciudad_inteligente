@@ -1,5 +1,4 @@
-export function jsonWithCache(
-  data: unknown,
+export function publicCacheControl(
   maxAge: number,
   sharedMaxAge = maxAge,
   staleWhileRevalidate = 0,
@@ -7,9 +6,18 @@ export function jsonWithCache(
   const staleDirective = staleWhileRevalidate > 0
     ? ", stale-while-revalidate=" + staleWhileRevalidate
     : "";
+  return "public, max-age=" + maxAge + ", s-maxage=" + sharedMaxAge + staleDirective;
+}
+
+export function jsonWithCache(
+  data: unknown,
+  maxAge: number,
+  sharedMaxAge = maxAge,
+  staleWhileRevalidate = 0,
+) {
   return Response.json(data, {
     headers: {
-      "Cache-Control": "public, max-age=" + maxAge + ", s-maxage=" + sharedMaxAge + staleDirective,
+      "Cache-Control": publicCacheControl(maxAge, sharedMaxAge, staleWhileRevalidate),
     },
   });
 }

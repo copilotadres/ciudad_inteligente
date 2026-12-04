@@ -1,23 +1,27 @@
 import { Pool, type PoolClient } from "pg";
 import { populationReference } from "@/data/population";
 import { medellinBounds, type TerritoryCollection } from "@/config/map";
-import { jsonWithCache } from "@/lib/http-cache";
+import { jsonWithCache, publicCacheControl } from "@/lib/http-cache";
 
 type TerritoryFeature = TerritoryCollection["features"][number];
 type BoundaryRow = Omit<TerritoryFeature["properties"], "updatedAt"> & Pick<TerritoryFeature, "geometry"> & { updatedAt: Date | null };
 let pool: Pool | undefined;
+let referenceJson: string | undefined;
 const featureKey = ({ properties }: TerritoryFeature) => properties.kind + ":" + properties.code;
 
-const territoryResponse = (
-  data: TerritoryCollection,
-  maxAge = 60,
-  sharedMaxAge = maxAge,
-  staleWhileRevalidate = 0,
-) => jsonWithCache(data, maxAge, sharedMaxAge, staleWhileRevalidate);
+function referenceResponse(maxAge: number, sharedMaxAge: number, staleWhileRevalidate = 0) {
+  referenceJson ??= JSON.stringify(populationReference);
+  return new Response(referenceJson, {
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": publicCacheControl(maxAge, sharedMaxAge, staleWhileRevalidate),
+    },
+  });
+}
 
 export async function GET() {
   const connection = process.env.DATABASE_URL?.trim();
-  if (!connection) return territoryResponse(populationReference, 300, 86_400);
+  if (!connection) return referenceResponse(300, 86_400);
 
   pool ??= new Pool({
     connectionString: connection,
@@ -54,10 +58,10 @@ export async function GET() {
       type: "FeatureCollection",
       features: [...features.values()],
     };
-    return territoryResponse(result, 300, 86_400, 86_400);
+    return jsonWithCache(result, 300, 86_400, 86_400);
   } catch {
     discard = true;
-    return territoryResponse(populationReference, 15, 300, 300);
+    return referenceResponse(15, 300, 300);
   } finally {
     client?.release(discard);
   }
