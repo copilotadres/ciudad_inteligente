@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
     return [
       ...publicPageHeaders,
       {
+        source: "/datos/:snapshot(amenities-osm|transport-osm).json",
+        headers: [{ key: "Cache-Control", value: publicPageCacheControl }],
+      },
+      {
         source: "/:path*",
         headers: [...publicSecurityHeaders],
       },

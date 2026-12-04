@@ -1,8 +1,8 @@
 # Progreso
 
-## Cálculo de la ficha al cambiar el año
+## 3 de diciembre de 2026
 
-- F9-01: la ficha reutiliza los resultados espaciales de transporte, bibliotecas y parques al cambiar el año de población. Recalcula esos resultados al cambiar el territorio o los datos cargados, con la misma regla de inclusión espacial.
+- F9-01: la ficha de Bogotá carga el archivo estático de TransMilenio (24 KB sin compresión) únicamente al activar la capa. Al volver a habilitarla, reutiliza los datos en memoria. Se mantienen la selección de estaciones cercanas y la consulta de ruido independiente. No requiere funciones, consultas a Neon ni variables nuevas.
 
 ## 2 de diciembre de 2026
 
