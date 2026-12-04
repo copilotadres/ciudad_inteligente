@@ -13,6 +13,20 @@ import { communeNoiseNames, NeighborhoodNoise } from "./neighborhood-noise";
 
 const amenityCategories = Object.keys(amenityKinds) as AmenityKind[];
 const modes = Object.keys(transportModes) as TransportMode[];
+let amenitiesRequest: Promise<AmenitySnapshot> | undefined;
+
+function loadAmenities() {
+  amenitiesRequest ??= fetch("/datos/amenities-osm.json")
+    .then((response) => {
+      if (!response.ok) throw new Error("No se pudieron cargar los servicios");
+      return response.json() as Promise<AmenitySnapshot>;
+    })
+    .catch((error: unknown) => {
+      amenitiesRequest = undefined;
+      throw error;
+    });
+  return amenitiesRequest;
+}
 
 export function TerritorySummary({ feature, year, onYearChange, transport, transportLoaded, transportError, noiseNeighborhood, onNoiseNeighborhoodChange }: {
   feature: TerritoryFeature;
@@ -27,15 +41,12 @@ export function TerritorySummary({ feature, year, onYearChange, transport, trans
   const { properties } = feature;
   const [amenities, setAmenities] = useState<AmenitySnapshot | null>();
   useEffect(() => {
-    const controller = new AbortController();
-    fetch("/datos/amenities-osm.json", { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error("No se pudieron cargar los servicios");
-        return response.json() as Promise<AmenitySnapshot>;
-      })
-      .then(setAmenities)
-      .catch(() => { if (!controller.signal.aborted) setAmenities(null); });
-    return () => controller.abort();
+    let active = true;
+    void loadAmenities().then(
+      (snapshot) => { if (active) setAmenities(snapshot); },
+      () => { if (active) setAmenities(null); },
+    );
+    return () => { active = false; };
   }, []);
   const facts = useMemo(() => buildTerritoryPlaces(feature, transport, amenities ?? undefined), [feature, transport, amenities]);
   const population = buildTerritoryPopulation(feature, year);

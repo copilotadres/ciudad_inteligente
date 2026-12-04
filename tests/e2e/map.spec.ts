@@ -120,6 +120,11 @@ test("muestra el mapa base y el estado vacío en móvil", async ({ page }) => {
 });
 
 test("filtra por nombre y selecciona la ficha desde el polígono y el teclado", async ({ page }) => {
+  let amenitiesRequests = 0;
+  await page.route("/datos/amenities-osm.json", (route) => {
+    amenitiesRequests++;
+    return route.continue();
+  });
   await page.route("/api/territories", (route) => route.fulfill({ json: example }));
   await page.goto("/mapa");
   await page.getByRole("button", { name: "Barrio", exact: true }).click();
@@ -129,12 +134,15 @@ test("filtra por nombre y selecciona la ficha desde el polígono y el teclado", 
   const detail = page.getByRole("region", { name: "Ficha territorial" });
   await expect(detail.getByRole("heading", { name: "Belén de prueba" })).toBeVisible();
   await expect(detail.getByRole("link", { name: "Licencia de datos" })).toBeVisible();
+  await expect(detail.getByRole("link", { name: "Descargar datos de servicios" })).toBeVisible();
 
   await page.getByRole("button", { name: "Vereda", exact: true }).click();
   await expect(detail).toHaveCount(0);
   await page.getByRole("button", { name: "Barrio", exact: true }).click();
   await page.getByRole("button", { name: "Belén de prueba" }).press("Enter");
   await expect(detail).toBeVisible();
+  await expect(detail.getByRole("link", { name: "Descargar datos de servicios" })).toBeVisible();
+  expect(amenitiesRequests).toBe(1);
 });
 
 test("ofrece las proyecciones oficiales aunque no haya conexión a Neon", async ({ page, request }) => {
