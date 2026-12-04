@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { amenityKinds, type AmenityKind, type AmenitySnapshot } from "@/config/amenities";
 import { territoryKinds, populationStartYear } from "@/config/map";
 import { formatColombianNumber } from "@/config/project";
 import { transportModes, type TransportMode, type TransportSnapshot } from "@/config/transport";
-import { buildTerritoryFacts, type TerritoryFeature } from "@/services/territory-facts";
+import { buildTerritoryPlaces, buildTerritoryPopulation, type TerritoryFeature } from "@/services/territory-facts";
 import { livingConditionsSource, multidimensionalPoverty2025 } from "@/data/living-conditions";
 import { personalTheftReports, residentialTheftReports, territorialHomicides, territorySafetySource } from "@/data/territory-safety";
 import { communeNoiseNames, NeighborhoodNoise } from "./neighborhood-noise";
@@ -37,8 +37,8 @@ export function TerritorySummary({ feature, year, onYearChange, transport, trans
       .catch(() => { if (!controller.signal.aborted) setAmenities(null); });
     return () => controller.abort();
   }, []);
-  const facts = buildTerritoryFacts(feature, year, transport, amenities ?? undefined);
-  const population = facts.population;
+  const facts = useMemo(() => buildTerritoryPlaces(feature, transport, amenities ?? undefined), [feature, transport, amenities]);
+  const population = buildTerritoryPopulation(feature, year);
   const territoryKey = properties.kind + ":" + properties.code;
   const noiseNames = properties.kind === "comuna" ? communeNoiseNames[properties.code] : undefined;
   const poverty = multidimensionalPoverty2025[territoryKey];
