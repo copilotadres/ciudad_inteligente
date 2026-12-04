@@ -74,6 +74,8 @@ Si se incorpora Neon a la publicación:
 
 Para revisar una publicación con los datos incluidos, ejecuta `npm run check:deployment -- --public`. El mapa, el comparador y la serie de seguridad municipal pueden funcionar en Vercel sin variables de entorno. Si defines `DATABASE_URL`, la comprobación pública exige un login de lectura con privilegios mínimos.
 
+Si tu `.env` local tiene credenciales que no vas a copiar a Vercel, `npm run check:deployment -- --public-local` indica cómo preparar la publicación con los datos incluidos sin cargar esas credenciales. Verifica esa modalidad con el build y las pruebas de humo.
+
 Ejecuta `npm run check:deployment` para comprobar las conexiones de lectura, migración e ingesta de Neon y la presencia de la clave de sincronización. Las credenciales de migración e ingesta corresponden a sus respectivos procesos. Ambos comandos imprimen estados sin valores de configuración.
 
 El mapa base está en /mapa. La búsqueda y las fichas usan únicamente territorios publicados con licencia registrada. Si la cartografía todavía no está disponible, el mapa base se puede navegar. Véanse los [avisos de terceros](docs/THIRD_PARTY_NOTICES.md).
