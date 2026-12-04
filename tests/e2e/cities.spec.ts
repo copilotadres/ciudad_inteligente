@@ -95,8 +95,10 @@ test("consulta una banda de ruido y comparte el punto con su jornada", async ({ 
   expect((await request.get("/api/ruido/bogota?lat=4.711&lon=-74.0721&jornada=otra")).status()).toBe(400);
   const outside = await request.get("/api/ruido/bogota?lat=6.25&lon=-75.57");
   expect(await outside.json()).toEqual({ day: { status: "outside" }, night: { status: "outside" } });
+  const schedules: (string | null)[] = [];
   await page.route("**/api/ruido/bogota?*", (route) => {
     const schedule = new URL(route.request().url()).searchParams.get("jornada");
+    schedules.push(schedule);
     return route.fulfill({
       json: { day: { status: "available", label: schedule === "dominical" ? "60,1–65" : "65,1–70" }, night: { status: "outside" } },
     });
@@ -109,6 +111,11 @@ test("consulta una banda de ruido y comparte el punto con su jornada", async ({ 
   await expect(noise.getByText("Fuera de cobertura")).toBeVisible();
   await noise.getByLabel("Jornada del estudio").selectOption("dominical");
   await expect(noise.getByText("60,1–65 dB(A)")).toBeVisible();
+  await noise.getByLabel("Jornada del estudio").selectOption("ordinaria");
+  await expect(noise.getByText("65,1–70 dB(A)")).toBeVisible();
+  await noise.getByLabel("Jornada del estudio").selectOption("dominical");
+  await expect(noise.getByText("60,1–65 dB(A)")).toBeVisible();
+  expect(schedules).toEqual(["ordinaria", "dominical"]);
   await expect(noise.getByRole("link", { name: "Fuente diurna" })).toHaveAttribute("href", /jornada-dominical/);
   await noise.getByRole("button", { name: "Copiar enlace del punto" }).click();
   await expect(noise.getByText("Enlace copiado.", { exact: true })).toBeVisible();
