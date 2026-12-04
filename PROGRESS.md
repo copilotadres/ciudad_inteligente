@@ -1,8 +1,8 @@
 # Progreso
 
-## Caché de archivos de OpenStreetMap
+## 3 de diciembre de 2026
 
-- F9-01: los archivos públicos de transporte, bibliotecas y parques tienen caché de navegador de 300 segundos, caché compartida de 86.400 segundos y revalidación en segundo plano. La prueba de humo verifica la política de ambos archivos sin usar Neon.
+- F9-01: la ficha de Bogotá carga el archivo estático de TransMilenio (24 KB sin compresión) únicamente al activar la capa. Al volver a habilitarla, reutiliza los datos en memoria. Se mantienen la selección de estaciones cercanas y la consulta de ruido independiente. No requiere funciones, consultas a Neon ni variables nuevas.
 
 ## 2 de diciembre de 2026
 
