@@ -37,6 +37,17 @@ test("las fichas de ciudad generadas están disponibles y cacheadas", { tag: "@r
   }
 });
 
+test("los archivos de OpenStreetMap se sirven con caché pública", { tag: "@release-smoke" }, async ({ request }) => {
+  for (const path of ["/datos/amenities-osm.json", "/datos/transport-osm.json"]) {
+    const response = await request.get(path);
+    await expect(response).toBeOK();
+    expect(response.headers()["content-type"]).toContain("application/json");
+    expect(response.headers()["cache-control"]).toContain("max-age=300");
+    expect(response.headers()["cache-control"]).toContain("s-maxage=86400");
+    expect(response.headers()["cache-control"]).toContain("stale-while-revalidate=86400");
+  }
+});
+
 test("la versión pública ofrece robots y un sitemap cacheables", { tag: "@release-smoke" }, async ({ request }) => {
   const robotsResponse = await request.get("/robots.txt");
   await expect(robotsResponse).toBeOK();
