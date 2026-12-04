@@ -14,6 +14,8 @@ it("ordena por distancia en línea recta y devuelve las tres más cercanas", () 
   expect(nearest[0].meters).toBe(0);
   expect(nearest[1].meters).toBeGreaterThan(1000);
   expect(nearestTransportStops(point, [])).toEqual([]);
+  const tied = ["4", "3", "2", "1"].map((id) => stop(id, point.lon));
+  expect(nearestTransportStops(point, tied).map(({ stop }) => stop.id)).toEqual(["1", "2", "3"]);
 });
 
 it("formatea metros y kilómetros en español colombiano", () => {
