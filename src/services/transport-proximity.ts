@@ -2,10 +2,18 @@ import distance from "@turf/distance";
 import type { MapPoint } from "../config/transport";
 
 export function nearestTransportStops<Stop extends MapPoint & { id: string | number }>(point: MapPoint, stops: readonly Stop[]) {
-  return stops.map((stop) => ({
-    stop,
-    meters: distance([point.lon, point.lat], [stop.lon, stop.lat], { units: "meters" }),
-  })).sort((a, b) => a.meters - b.meters || String(a.stop.id).localeCompare(String(b.stop.id))).slice(0, 3);
+  const nearest: { stop: Stop; meters: number }[] = [];
+  const origin: [number, number] = [point.lon, point.lat];
+  for (const stop of stops) {
+    const meters = distance(origin, [stop.lon, stop.lat], { units: "meters" });
+    const index = nearest.findIndex((candidate) =>
+      (meters - candidate.meters || String(stop.id).localeCompare(String(candidate.stop.id))) < 0
+    );
+    if (index === -1 && nearest.length === 3) continue;
+    nearest.splice(index === -1 ? nearest.length : index, 0, { stop, meters });
+    if (nearest.length > 3) nearest.pop();
+  }
+  return nearest;
 }
 
 const decimal = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 1 });
