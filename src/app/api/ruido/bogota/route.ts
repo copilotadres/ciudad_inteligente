@@ -1,4 +1,7 @@
+import { readLimitedJson } from "../../../../lib/read-limited-json";
+
 const service = "https://mapas.ambientebogota.gov.co/server/rest/services/Calidad_auditiva/Mapas_Estrategicos_de_Ruido_de_Bogota_DC__2018_2021/MapServer";
+const maxLayerBytes = 16 * 1024;
 
 type Band = { status: "available"; label: string } | { status: "outside" | "unavailable" };
 
@@ -19,9 +22,13 @@ async function findBand(layer: 0 | 1 | 2 | 3, lat: number, lon: number, signal: 
     resultRecordCount: "2",
   }).toString();
   try {
-    const response = await fetch(url, { signal, redirect: "error" });
+    const response = await fetch(url, { signal, redirect: "error", cache: "no-store" });
     if (!response.ok) return { status: "unavailable" };
-    const result = await response.json();
+    const result = await readLimitedJson(response, maxLayerBytes) as {
+      error?: unknown;
+      exceededTransferLimit?: unknown;
+      features?: unknown;
+    };
     if (result.error || result.exceededTransferLimit || !Array.isArray(result.features) || result.features.length > 2) {
       return { status: "unavailable" };
     }
