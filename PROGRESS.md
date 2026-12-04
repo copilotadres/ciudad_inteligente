@@ -1,5 +1,9 @@
 # Progreso
 
+## 3 de diciembre de 2026
+
+- F9-01: la ficha de Bogotá carga el archivo estático de TransMilenio (24 KB sin compresión) únicamente al activar la capa. Al volver a habilitarla, reutiliza los datos en memoria. Se mantienen la selección de estaciones cercanas y la consulta de ruido independiente. No requiere funciones, consultas a Neon ni variables nuevas.
+
 ## 2 de diciembre de 2026
 
 - F9-01: se añadió una comprobación CI del manifiesto de Next.js para evitar que las páginas públicas locales y las 20 fichas de ciudad generadas pasen accidentalmente a renderizado bajo demanda. La verificación se ejecuta después del build y no requiere Vercel, Neon, credenciales ni datos territoriales adicionales.
