@@ -1,4 +1,4 @@
-import { Pool, type PoolClient } from "pg";
+import type { Pool, PoolClient } from "pg";
 import { populationReference } from "@/data/population";
 import { medellinBounds, type TerritoryCollection } from "@/config/map";
 import { jsonWithCache, publicCacheControl } from "@/lib/http-cache";
@@ -23,16 +23,18 @@ export async function GET() {
   const connection = process.env.DATABASE_URL?.trim();
   if (!connection) return referenceResponse(300, 86_400);
 
-  pool ??= new Pool({
-    connectionString: connection,
-    max: 3,
-    connectionTimeoutMillis: 3_000,
-    query_timeout: 5_000,
-  }).on("error", reportIdleError);
-
   let client: PoolClient | undefined;
   let discard = false;
   try {
+    if (!pool) {
+      const { Pool } = await import("pg");
+      pool ??= new Pool({
+        connectionString: connection,
+        max: 3,
+        connectionTimeoutMillis: 3_000,
+        query_timeout: 5_000,
+      }).on("error", reportIdleError);
+    }
     client = await pool.connect();
     await client.query("BEGIN READ ONLY");
     await client.query("SET LOCAL ROLE ciudad_reader");
