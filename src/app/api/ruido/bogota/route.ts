@@ -11,7 +11,7 @@ function bandLabel(value: unknown) {
   return range[1] + ",1–" + range[2];
 }
 
-async function findBand(layer: 0 | 1 | 2 | 3, lat: number, lon: number): Promise<Band> {
+async function findBand(layer: 0 | 1 | 2 | 3, lat: number, lon: number, signal: AbortSignal): Promise<Band> {
   const url = new URL(service + "/" + layer + "/query");
   url.search = new URLSearchParams({
     f: "json", geometry: lon + "," + lat, geometryType: "esriGeometryPoint", inSR: "4326",
@@ -19,7 +19,7 @@ async function findBand(layer: 0 | 1 | 2 | 3, lat: number, lon: number): Promise
     resultRecordCount: "2",
   }).toString();
   try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(5_000), redirect: "error" });
+    const response = await fetch(url, { signal, redirect: "error" });
     if (!response.ok) return { status: "unavailable" };
     const result = await response.json();
     if (result.error || result.exceededTransferLimit || !Array.isArray(result.features) || result.features.length > 2) {
@@ -53,10 +53,14 @@ export async function GET(request: Request) {
       { headers: { "Cache-Control": "public, max-age=300, s-maxage=86400" } },
     );
   }
+  const signal = AbortSignal.any([request.signal, AbortSignal.timeout(5_000)]);
   const [day, night] = await Promise.all([
-    findBand(schedule === "dominical" ? 0 : 1, lat, lon),
-    findBand(schedule === "dominical" ? 2 : 3, lat, lon),
+    findBand(schedule === "dominical" ? 0 : 1, lat, lon, signal),
+    findBand(schedule === "dominical" ? 2 : 3, lat, lon, signal),
   ]);
+  if (request.signal.aborted) {
+    return new Response(null, { status: 499, headers: { "Cache-Control": "no-store" } });
+  }
   const cacheControl = day.status === "unavailable" || night.status === "unavailable"
     ? "public, max-age=60, s-maxage=300"
     : "public, max-age=300, s-maxage=86400";
