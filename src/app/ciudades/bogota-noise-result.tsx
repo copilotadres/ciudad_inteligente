@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CopyPageLink } from "@/components/copy-page-link";
 import type { MapPoint } from "@/config/transport";
 
@@ -13,14 +13,20 @@ export function BogotaNoiseResult({ point, initialSchedule }: { point: MapPoint;
   const { lat, lon } = point;
   const [schedule, setSchedule] = useState(initialSchedule);
   const [readings, setReadings] = useState<Readings | null>();
+  const completed = useRef<Partial<Record<Schedule, Readings>>>({});
 
   useEffect(() => {
+    if (completed.current[schedule]) return;
     const controller = new AbortController();
     fetch("/api/ruido/bogota?" + new URLSearchParams({ lat: lat.toFixed(6), lon: lon.toFixed(6), jornada: schedule }), { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw Error("Consulta de ruido no disponible");
-        const next = await response.json();
-        if (!controller.signal.aborted) setReadings(next);
+        const next: Readings = await response.json();
+        if (controller.signal.aborted) return;
+        if (next.day.status !== "unavailable" && next.night.status !== "unavailable") {
+          completed.current[schedule] = next;
+        }
+        setReadings(next);
       })
       .catch(() => { if (!controller.signal.aborted) setReadings(null); });
     return () => controller.abort();
@@ -33,8 +39,9 @@ export function BogotaNoiseResult({ point, initialSchedule }: { point: MapPoint;
       <label className="mt-3 flex w-fit flex-wrap items-center gap-2 text-sm font-medium">
         Jornada del estudio
         <select className="rounded-md border border-stone-300 bg-white px-2 py-1" value={schedule} onChange={(event) => {
-          setReadings(undefined);
-          setSchedule(event.target.value === "dominical" ? "dominical" : "ordinaria");
+          const next = event.target.value === "dominical" ? "dominical" : "ordinaria";
+          setReadings(completed.current[next]);
+          setSchedule(next);
         }}>
           <option value="ordinaria">Ordinaria</option>
           <option value="dominical">Dominical</option>
