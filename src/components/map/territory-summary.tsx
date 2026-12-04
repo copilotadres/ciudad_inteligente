@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { amenityKinds, type AmenityKind, type AmenitySnapshot } from "@/config/amenities";
 import { territoryKinds, populationStartYear } from "@/config/map";
@@ -9,7 +10,11 @@ import { transportModes, type TransportMode, type TransportSnapshot } from "@/co
 import { buildTerritoryPlaces, buildTerritoryPopulation, type TerritoryFeature } from "@/services/territory-facts";
 import { livingConditionsSource, multidimensionalPoverty2025 } from "@/data/living-conditions";
 import { personalTheftReports, residentialTheftReports, territorialHomicides, territorySafetySource } from "@/data/territory-safety";
-import { communeNoiseNames, NeighborhoodNoise } from "./neighborhood-noise";
+import { communeNoiseNames } from "@/config/commune-noise-names";
+
+const NeighborhoodNoise = dynamic(() => import("./neighborhood-noise").then((module) => module.NeighborhoodNoise), {
+  loading: () => <p role="status" className="mt-3 text-xs text-stone-600">Cargando datos de ruido…</p>,
+});
 
 const amenityCategories = Object.keys(amenityKinds) as AmenityKind[];
 const modes = Object.keys(transportModes) as TransportMode[];
