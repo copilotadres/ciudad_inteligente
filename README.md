@@ -56,6 +56,8 @@ La página [/datos](/datos) presenta ese catálogo con fuentes, cobertura, canti
 
 La prueba de humo se ejecuta con `npm run test:smoke` después de `npm run build`. Para verificar una publicación, define `SMOKE_BASE_URL` con el origen HTTPS de Vercel y ejecuta el mismo comando. Con esa variable, Playwright usa la URL indicada y ejecuta únicamente la prueba de humo.
 
+La prueba comprueba el TTL del navegador en ambos entornos. Las directivas de caché compartida se verifican en la respuesta local, porque el CDN de Vercel las consume antes de devolver la respuesta al cliente.
+
 El smoke test también comprueba las cabeceras públicas de seguridad en una página y en la API de territorios.
 
 Las rutas `/robots.txt` y `/sitemap.xml` facilitan el descubrimiento público de las páginas locales y de las fichas de ciudad. Se sirven con caché compartida de 300 segundos en navegador y 86.400 segundos en CDN, sin variables ni consultas de base de datos.

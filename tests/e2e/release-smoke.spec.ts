@@ -1,6 +1,16 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type APIResponse } from "@playwright/test";
 import { populationMetadata, sourceLicense, type TerritoryCollection } from "../../src/config/map";
 import { additionalCities } from "../../src/config/cities";
+
+function expectPublicCache(response: APIResponse, revalidates = false) {
+  const headers = response.headers();
+  const directives = headers["cache-control"]?.split(",").map((directive) => directive.trim()) ?? [];
+  expect(directives).toContain("max-age=300");
+  // Vercel consumes shared-cache directives before returning the response.
+  if (headers["x-vercel-id"]) return;
+  expect(directives).toContain("s-maxage=86400");
+  if (revalidates) expect(directives).toContain("stale-while-revalidate=86400");
+}
 
 test("la versión pública conserva las cabeceras de seguridad en páginas y API", { tag: "@release-smoke" }, async ({ request }) => {
   for (const path of ["/", "/api/territories", "/api/catalog"]) {
@@ -20,9 +30,7 @@ test("las páginas públicas usan caché larga compatible con el plan gratuito",
   for (const path of ["/", "/mapa", "/zonas", "/comparador", "/seguridad", "/ruido", "/costo-de-vida", "/ciudades", "/datos"]) {
     const response = await request.get(path);
     await expect(response).toBeOK();
-    expect(response.headers()["cache-control"]).toContain("max-age=300");
-    expect(response.headers()["cache-control"]).toContain("s-maxage=86400");
-    expect(response.headers()["cache-control"]).toContain("stale-while-revalidate=86400");
+    expectPublicCache(response, true);
   }
 });
 
@@ -31,9 +39,7 @@ test("las fichas de ciudad generadas están disponibles y cacheadas", { tag: "@r
   for (const { slug } of additionalCities) {
     const response = await request.get("/ciudades/" + slug);
     await expect(response, "/ciudades/" + slug).toBeOK();
-    expect(response.headers()["cache-control"]).toContain("max-age=300");
-    expect(response.headers()["cache-control"]).toContain("s-maxage=86400");
-    expect(response.headers()["cache-control"]).toContain("stale-while-revalidate=86400");
+    expectPublicCache(response, true);
   }
 });
 
@@ -42,9 +48,7 @@ test("los archivos de OpenStreetMap se sirven con caché pública", { tag: "@rel
     const response = await request.get(path);
     await expect(response).toBeOK();
     expect(response.headers()["content-type"]).toContain("application/json");
-    expect(response.headers()["cache-control"]).toContain("max-age=300");
-    expect(response.headers()["cache-control"]).toContain("s-maxage=86400");
-    expect(response.headers()["cache-control"]).toContain("stale-while-revalidate=86400");
+    expectPublicCache(response, true);
   }
 });
 
@@ -52,8 +56,7 @@ test("la versión pública ofrece robots y un sitemap cacheables", { tag: "@rele
   const robotsResponse = await request.get("/robots.txt");
   await expect(robotsResponse).toBeOK();
   expect(robotsResponse.headers()["content-type"]).toContain("text/plain");
-  expect(robotsResponse.headers()["cache-control"]).toContain("max-age=300");
-  expect(robotsResponse.headers()["cache-control"]).toContain("s-maxage=86400");
+  expectPublicCache(robotsResponse);
   const robots = await robotsResponse.text();
   expect(robots).toContain("Disallow: /api/");
   expect(robots).toContain("/sitemap.xml");
@@ -61,8 +64,7 @@ test("la versión pública ofrece robots y un sitemap cacheables", { tag: "@rele
   const sitemapResponse = await request.get("/sitemap.xml");
   await expect(sitemapResponse).toBeOK();
   expect(sitemapResponse.headers()["content-type"]).toContain("application/xml");
-  expect(sitemapResponse.headers()["cache-control"]).toContain("max-age=300");
-  expect(sitemapResponse.headers()["cache-control"]).toContain("s-maxage=86400");
+  expectPublicCache(sitemapResponse);
   const sitemap = await sitemapResponse.text();
   expect(sitemap).toContain("<urlset");
   expect(sitemap).toContain("/ciudades/bogota");
@@ -84,8 +86,7 @@ test("la API pública entrega las 21 zonas de referencia con su fuente y licenci
   const response = await request.get("/api/territories");
   await expect(response).toBeOK();
   expect(response.headers()["x-powered-by"]).toBeUndefined();
-  expect(response.headers()["cache-control"]).toContain("max-age=300");
-  expect(response.headers()["cache-control"]).toContain("s-maxage=86400");
+  expectPublicCache(response);
   const collection: TerritoryCollection = await response.json();
   expect(collection.type).toBe("FeatureCollection");
   const reference = collection.features.filter(({ properties }) => properties.sourceUrl === populationMetadata);
@@ -101,8 +102,7 @@ test("la API pública entrega las 21 zonas de referencia con su fuente y licenci
 test("la API pública presenta el catálogo sin credenciales ni Neon", { tag: "@release-smoke" }, async ({ request }) => {
   const response = await request.get("/api/catalog");
   await expect(response).toBeOK();
-  expect(response.headers()["cache-control"]).toContain("max-age=300");
-  expect(response.headers()["cache-control"]).toContain("s-maxage=86400");
+  expectPublicCache(response);
   const catalog = await response.json();
   expect(catalog).toMatchObject({
     credentialsRequired: false,
