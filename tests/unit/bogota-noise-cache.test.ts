@@ -98,6 +98,24 @@ it("rechaza y cachea brevemente respuestas con más de dos entidades por capa", 
   });
 });
 
+it("cancela una capa que excede el límite de descarga y conserva la otra", async () => {
+  const cancel = vi.fn();
+  const oversized = new Response(new ReadableStream({
+    start(stream) {
+      stream.enqueue(new Uint8Array(9 * 1024));
+      stream.enqueue(new Uint8Array(9 * 1024));
+    },
+    cancel,
+  }));
+  vi.stubGlobal("fetch", vi.fn()
+    .mockResolvedValueOnce(oversized)
+    .mockResolvedValueOnce(Response.json({ features: [] })));
+  const response = await GET(new Request(point));
+  expect(cancel).toHaveBeenCalledOnce();
+  expect(await response.json()).toEqual({ day: { status: "unavailable" }, night: { status: "outside" } });
+  expect(response.headers.get("Cache-Control")).toBe("public, max-age=60, s-maxage=300");
+});
+
 it("no publica una banda fuera de las clases documentadas", async () => {
   const fetch = vi.fn()
     .mockResolvedValueOnce(Response.json({ features: [{ attributes: { rango: "80 >" } }] }))
