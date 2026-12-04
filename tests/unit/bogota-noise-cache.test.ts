@@ -40,6 +40,23 @@ it("cachea brevemente una caída parcial del servicio oficial", async () => {
   expect(await response.json()).toEqual({ day: { status: "unavailable" }, night: { status: "outside" } });
 });
 
+it("cancela ambas consultas y evita cachear una desconexión", async () => {
+  const controller = new AbortController();
+  const fetch = vi.fn((_url: URL, { signal }: { signal: AbortSignal }) =>
+    new Promise<Response>((_resolve, reject) => {
+      signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+    }),
+  );
+  vi.stubGlobal("fetch", fetch);
+  const pending = GET(new Request(point, { signal: controller.signal }));
+  expect(fetch).toHaveBeenCalledTimes(2);
+  controller.abort();
+  const response = await pending;
+  expect(fetch.mock.calls.every(([, { signal }]) => signal.aborted)).toBe(true);
+  expect(response.status).toBe(499);
+  expect(response.headers.get("Cache-Control")).toBe("no-store");
+});
+
 it.each([
   { schedule: "ordinaria", layers: ["1", "3"] },
   { schedule: "dominical", layers: ["0", "2"] },
