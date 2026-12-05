@@ -18,7 +18,10 @@ const indicatorKeys: Indicator[] = ["noise", "air", "prices", "security"];
 
 function cityDestination(slug: string, indicator: Indicator | "") {
   if (indicator === "security") return "/seguridad";
-  if (slug === "medellin") return indicator === "noise" ? "/ruido" : "/";
+  if (slug === "medellin") {
+    if (indicator === "prices") return "/costo-de-vida#ipc-medellin";
+    return indicator === "noise" ? "/ruido" : "/";
+  }
 
   const city = `/ciudades/${slug}`;
   if (indicator === "noise" && slug !== "bogota") return city + "#local-noise";
