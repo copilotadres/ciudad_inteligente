@@ -1,5 +1,5 @@
 import { cityInflation } from "@/data/city-inflation";
-import { publicPageCacheControl } from "@/lib/public-cache";
+import { csvDownload } from "@/lib/csv-download";
 
 export const dynamic = "force-static";
 
@@ -16,11 +16,5 @@ export function GET() {
     lines.push(`"${safeName}";${cityInflation.period};${percentage}`);
   }
 
-  return new Response("\uFEFF" + lines.join("\r\n") + "\r\n", {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="ipc-colombia.csv"',
-      "Cache-Control": publicPageCacheControl,
-    },
-  });
+  return csvDownload("ipc-colombia.csv", lines);
 }

@@ -1,5 +1,19 @@
 import { expect, test } from "@playwright/test";
 
+test("descarga la exposición urbana al ruido con sus umbrales", async ({ page, request }) => {
+  await page.goto("/ruido#municipios");
+  await expect(page.getByRole("link", { name: "Descargar comparación municipal en CSV" }))
+    .toHaveAttribute("href", "/ruido/municipios.csv");
+  const response = await request.get("/ruido/municipios.csv");
+  await expect(response).toBeOK();
+  expect(response.headers()["content-disposition"]).toContain("ruido-valle-de-aburra-2022.csv");
+  const rows = (await response.text()).trim().split("\r\n");
+  expect(rows).toHaveLength(11);
+  expect(rows[0]).toContain("más de 65 dB(A)");
+  expect(rows[0]).toContain("más de 55 dB(A)");
+  expect(rows).toContain('"Itagüí";2022;22,0;58,3');
+});
+
 test("comparte la comparación de dos barrios y la recupera al abrir el enlace", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/ruido");
