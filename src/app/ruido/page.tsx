@@ -34,6 +34,7 @@ export default function NoisePage() {
         <p className="mt-2 max-w-prose text-sm text-stone-700">El estudio estima qué proporción de habitantes de cada cabecera urbana estuvo expuesta por encima del umbral de su horario. Los valores resumen el área urbana de cada municipio.</p>
         <MunicipalNoiseTable profileSlugs={municipalProfileSlugs} />
         <a href={aburraNoiseReportUrl} className="mt-2 inline-block text-sm font-semibold underline underline-offset-4">Informe del Área Metropolitana · tabla 3</a>
+        <a href="/ruido/municipios.csv" download className="ml-4 mt-2 inline-block text-sm font-semibold underline underline-offset-4">Descargar comparación municipal en CSV</a>
       </section>
     </main>
   );
