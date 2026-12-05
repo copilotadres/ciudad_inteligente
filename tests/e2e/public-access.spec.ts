@@ -41,7 +41,9 @@ test("el catálogo público explica la cobertura y no afirma licencias pendiente
   await expect(page.getByRole("article", { name: "Variación anual del IPC por ciudad" })).toContainText("octubre de 2026");
   await expect(page.getByRole("link", { name: "CC BY-SA 4.0" }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: "ODbL 1.0" }).first()).toBeVisible();
-  await expect(page.getByText("No verificada para este conjunto")).toBeVisible();
+  for (const name of ["Ruido por barrios de Medellín", "Variación anual del IPC por ciudad"]) {
+    await expect(page.getByRole("article", { name }).getByText("No verificada para este conjunto")).toBeVisible();
+  }
   await expect(page.getByRole("link", { name: "Descargar el inventario en JSON" })).toHaveAttribute("href", "/api/catalog");
   await expect(page.getByText("No requiere cuenta, credenciales ni conexión a Neon.")).toBeVisible();
   expect(catalogRequests).toBe(0);
