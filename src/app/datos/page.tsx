@@ -1,8 +1,23 @@
 import Link from "next/link";
-import { buildPublicCatalog } from "@/lib/public-catalog";
+import { buildPublicCatalog, type PublicCatalogItem } from "@/lib/public-catalog";
 
 export const dynamic = "force-static";
 export const metadata = { title: "Fuentes y conjuntos de datos" };
+
+const consultations = {
+  population: [{ href: "/comparador", label: "Comparar población" }],
+  "municipal-security": [{ href: "/seguridad", label: "Consultar cifras de seguridad" }],
+  "medellin-noise": [{ href: "/ruido", label: "Consultar el ruido por barrio" }],
+  transport: [{ href: "/mapa", label: "Abrir el mapa de Medellín" }],
+  amenities: [{ href: "/mapa", label: "Abrir el mapa de Medellín" }],
+  "city-ipc": [{ href: "/costo-de-vida#precios", label: "Consultar el IPC por ciudad" }],
+  "aburra-noise": [{ href: "/ruido#municipios", label: "Comparar el ruido por municipio" }],
+  "aburra-air": [
+    { href: "/ciudades/envigado#local-air", label: "Consultar el aire en Envigado" },
+    { href: "/ciudades/itagui#local-air", label: "Consultar el aire en Itagüí" },
+  ],
+  "bogota-noise": [{ href: "/ciudades/bogota", label: "Consultar el mapa de ruido de Bogotá" }],
+} satisfies Record<PublicCatalogItem["id"], { href: string; label: string }[]>;
 
 const numberFormatter = new Intl.NumberFormat("es-CO");
 const dateFormatter = new Intl.DateTimeFormat("es-CO", {
@@ -78,6 +93,11 @@ export default function DataCatalogPage() {
                   </dd>
                 </div>
               </dl>
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold text-emerald-950">
+                {consultations[dataset.id].map(({ href, label }) => (
+                  <Link key={href} href={href} prefetch={false} className="underline underline-offset-4">{label}</Link>
+                ))}
+              </div>
             </article>
           </li>
         ))}

@@ -54,4 +54,8 @@ test("el catálogo público explica la cobertura y no afirma licencias pendiente
   await expect(page.getByRole("link", { name: "Descargar el inventario en JSON" })).toHaveAttribute("href", "/api/catalog");
   await expect(page.getByText("No requiere cuenta, credenciales ni conexión a Neon.")).toBeVisible();
   expect(catalogRequests).toBe(0);
+  await page.getByRole("article", { name: "Exposición urbana al ruido en el Valle de Aburrá" })
+    .getByRole("link", { name: "Comparar el ruido por municipio" }).click();
+  await expect(page).toHaveURL(/\/ruido#municipios$/);
+  await expect(page.getByRole("heading", { name: "Ruido en el Valle de Aburrá" })).toBeVisible();
 });
