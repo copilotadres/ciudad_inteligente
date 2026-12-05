@@ -5,11 +5,11 @@ import transportSnapshot from "../../public/datos/transport-osm.json";
 import amenitySnapshot from "../../public/datos/amenities-osm.json";
 import { cityInflation } from "../data/city-inflation";
 import { urbanNoiseExposure } from "../data/aburra-noise-2022";
-import { aburraNoiseReportUrl } from "../config/noise";
+import { aburraNoiseReportUrl, bogotaNoiseService } from "../config/noise";
 import { airQualityObservations, airQualityReportUrl } from "../data/aburra-air-2025";
 
 export interface PublicCatalogItem {
-  id: "population" | "municipal-security" | "medellin-noise" | "transport" | "amenities" | "city-ipc" | "aburra-noise" | "aburra-air";
+  id: "population" | "municipal-security" | "medellin-noise" | "transport" | "amenities" | "city-ipc" | "aburra-noise" | "aburra-air" | "bogota-noise";
   name: string;
   coverage: string;
   licenseUrl: string | null;
@@ -104,6 +104,16 @@ export function buildPublicCatalog(): PublicCatalog {
         records: Object.keys(airQualityObservations).length,
         sourceTimestamp: null,
         sourcePeriod: "2025",
+      },
+      {
+        id: "bogota-noise",
+        name: "Mapas estratégicos de ruido de Bogotá",
+        coverage: "Consulta por punto · cuatro capas de la Secretaría Distrital de Ambiente, para día y noche en jornada ordinaria y dominical",
+        licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+        sourceUrl: bogotaNoiseService,
+        records: 4,
+        sourceTimestamp: null,
+        sourcePeriod: "2018–2021",
       },
     ],
   };

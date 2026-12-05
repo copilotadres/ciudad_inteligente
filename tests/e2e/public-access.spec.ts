@@ -37,7 +37,10 @@ test("el catálogo público explica la cobertura y no afirma licencias pendiente
   await expect(page.getByRole("heading", { name: "Fuentes y conjuntos de datos" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Proyección poblacional de comunas y corregimientos" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Ruido por barrios de Medellín" })).toBeVisible();
-  await expect(page.getByRole("article")).toHaveCount(8);
+  await expect(page.getByRole("article")).toHaveCount(9);
+  const bogotaNoise = page.getByRole("article", { name: "Mapas estratégicos de ruido de Bogotá" });
+  await expect(bogotaNoise).toContainText("2018–2021");
+  await expect(bogotaNoise.getByRole("link", { name: "CC BY 4.0", exact: true })).toBeVisible();
   await expect(page.getByRole("article", { name: "Calidad del aire en Envigado e Itagüí" })
     .getByRole("link", { name: "Abrir fuente oficial o atribución" })).toHaveAttribute("href", /siata\.gov\.co\/.*Informe_Calidad_Aire_2025_Ajustado\.pdf$/);
   await expect(page.getByRole("article", { name: "Exposición urbana al ruido en el Valle de Aburrá" })

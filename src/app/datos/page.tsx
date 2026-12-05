@@ -17,6 +17,7 @@ function formatSourceDate(timestamp: string | null) {
 }
 
 function getLicenseName(licenseUrl: string) {
+  if (licenseUrl === "https://creativecommons.org/licenses/by/4.0/") return "CC BY 4.0";
   if (licenseUrl === "https://creativecommons.org/licenses/by-sa/4.0/") return "CC BY-SA 4.0";
   if (licenseUrl === "https://opendatacommons.org/licenses/odbl/1-0/") return "ODbL 1.0";
   return "Consultar licencia";
