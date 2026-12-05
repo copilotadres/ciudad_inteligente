@@ -16,7 +16,7 @@ const directory = cities.map(({ slug, name, department }) => ({
     slug === "medellin" ? "Ruido por barrio" :
       Object.hasOwn(urbanNoiseExposure, slug) ? "Ruido en la cabecera urbana" : undefined,
   air: Object.hasOwn(airQualityObservations, slug),
-  prices: slug !== "medellin" && cityInflation.cities.some((city) => city.slug === slug),
+  prices: cityInflation.cities.some((city) => city.slug === slug),
 }));
 
 export default function CitiesPage() {

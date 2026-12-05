@@ -1,5 +1,13 @@
 import { expect, test } from "@playwright/test";
 
+test("abre el dato de Medellín desde el filtro de precios", async ({ page }) => {
+  await page.goto("/ciudades");
+  await page.getByRole("combobox", { name: "Indicador disponible" }).selectOption("prices");
+  await page.getByRole("link", { name: /Medellín.*Precios/ }).click();
+  await expect(page).toHaveURL(/\/costo-de-vida#ipc-medellin$/);
+  await expect(page.getByRole("row", { name: /Medellín/ })).toContainText("7,11 %");
+});
+
 test("abre la ficha de Pereira desde la tabla del IPC", async ({ page }) => {
   await page.goto("/costo-de-vida#precios");
   await page.getByRole("link", { name: "Pereira", exact: true }).click();

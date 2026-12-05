@@ -27,7 +27,7 @@ export default function CostOfLivingPage() {
           </thead>
           <tbody className="divide-y divide-stone-200">
             {cityInflation.cities.map(({ slug, name, annual }) => (
-              <tr key={slug}>
+              <tr key={slug} id={`ipc-${slug}`} className="scroll-mt-4 target:bg-emerald-50">
                 <th scope="row" className="py-2 text-left font-medium">
                   {cityMapSlugs.has(slug) ? <Link href={`/ciudades/${slug}`} prefetch={false} className="underline underline-offset-4">{name}</Link> : name}
                 </th>
