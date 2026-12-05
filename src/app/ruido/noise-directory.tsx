@@ -27,6 +27,20 @@ function showDifference(first: number, second: number) {
   return first > 0 && second > 0 ? level.format(Math.abs(first - second)) + " dB(A)" : "Sin datos suficientes";
 }
 
+function comparisonCsv(rows: NoiseRow[]) {
+  const lines = ["Barrio;Año;Día (dB(A));Noche (dB(A));Fuente"];
+  for (const { name, day, night, page } of rows) {
+    lines.push([
+      '"' + name.replaceAll('"', '""') + '"',
+      "2022",
+      day > 0 ? level.format(day) : "",
+      night > 0 ? level.format(night) : "",
+      noiseReportUrl + "#page=" + page,
+    ].join(";"));
+  }
+  return "data:text/csv;charset=utf-8," + encodeURIComponent("\uFEFF" + lines.join("\r\n") + "\r\n");
+}
+
 export function NoiseDirectory() {
   const [query, setQuery] = useState("");
   const [pageIndex, setPageIndex] = useState(0);
@@ -79,7 +93,11 @@ export function NoiseDirectory() {
                 <div><dt>Día</dt><dd>{showDifference(comparison[0].day, comparison[1].day)}</dd></div>
                 <div><dt>Noche</dt><dd>{showDifference(comparison[0].night, comparison[1].night)}</dd></div>
               </dl>
-              <CopyPageLink key={JSON.stringify(comparison.map(rowKey))} label="Copiar enlace de la comparación de ruido" />
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <CopyPageLink key={JSON.stringify(comparison.map(rowKey))} label="Copiar enlace de la comparación de ruido" />
+                <a href={comparisonCsv(comparison)} download="comparacion-ruido-medellin-2022.csv"
+                  className="font-medium underline underline-offset-4">Descargar comparación de barrios en CSV</a>
+              </div>
             </div>
           )}
         </section>
