@@ -19,6 +19,19 @@ function totalExpenses(expenses: Expenses) {
   return categories.reduce((sum, { key }) => sum + (expenses[key] ?? 0), 0);
 }
 
+function budgetCsv(options: Expenses[], income: number | undefined) {
+  const totals = options.map(totalExpenses);
+  const rows = [
+    ["Concepto (COP al mes)", "Opción A", ...(options.length === 2 ? ["Opción B"] : [])],
+    ...categories.map(({ key, label }) => [label, ...options.map((expense) => expense[key] ?? "")]),
+    ["Total de gastos", ...totals],
+  ];
+  if (income !== undefined) {
+    rows.push(["Ingreso neto", ...options.map(() => income)], ["Saldo", ...totals.map((total) => income - total)]);
+  }
+  return "data:text/csv;charset=utf-8," + encodeURIComponent("\uFEFF" + rows.map((row) => row.join(";")).join("\r\n") + "\r\n");
+}
+
 function readAmount(amount: number) {
   return Number.isSafeInteger(amount) ? Math.max(0, amount) : undefined;
 }
@@ -65,8 +78,9 @@ export function MonthlyBudget() {
   const [comparing, setComparing] = useState(false);
   const [income, setIncome] = useState<number>();
   const difference = totalExpenses(second) - totalExpenses(first);
-  const hasComparison = comparing && Object.values(first).some((value) => value !== undefined) &&
-    Object.values(second).some((value) => value !== undefined);
+  const hasFirstExpenses = Object.values(first).some((value) => value !== undefined);
+  const hasSecondExpenses = comparing && Object.values(second).some((value) => value !== undefined);
+  const hasComparison = hasFirstExpenses && hasSecondExpenses;
 
   return (
     <section aria-labelledby="monthly-budget" className="mt-6 rounded-2xl border border-stone-200 bg-white p-5 sm:p-7">
@@ -119,8 +133,14 @@ export function MonthlyBudget() {
           </details>
         </div>
       )}
-      <button type="button" onClick={() => { setFirst({}); setSecond({}); setIncome(undefined); }}
-        className="mt-4 text-sm font-medium text-emerald-950 underline underline-offset-4">Limpiar presupuesto</button>
+      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium text-emerald-950">
+        <button type="button" onClick={() => { setFirst({}); setSecond({}); setIncome(undefined); }}
+          className="underline underline-offset-4">Limpiar presupuesto</button>
+        {(income !== undefined || hasFirstExpenses || hasSecondExpenses) && (
+          <a href={budgetCsv(comparing ? [first, second] : [first], income)} download="presupuesto-mensual.csv"
+            className="underline underline-offset-4">Descargar presupuesto en CSV</a>
+        )}
+      </div>
     </section>
   );
 }
