@@ -4,9 +4,11 @@ import { populationReference } from "../data/population";
 import transportSnapshot from "../../public/datos/transport-osm.json";
 import amenitySnapshot from "../../public/datos/amenities-osm.json";
 import { cityInflation } from "../data/city-inflation";
+import { urbanNoiseExposure } from "../data/aburra-noise-2022";
+import { aburraNoiseReportUrl } from "../config/noise";
 
 export interface PublicCatalogItem {
-  id: "population" | "municipal-security" | "medellin-noise" | "transport" | "amenities" | "city-ipc";
+  id: "population" | "municipal-security" | "medellin-noise" | "transport" | "amenities" | "city-ipc" | "aburra-noise";
   name: string;
   coverage: string;
   licenseUrl: string | null;
@@ -81,6 +83,16 @@ export function buildPublicCatalog(): PublicCatalog {
         records: cityInflation.cities.length + 2,
         sourceTimestamp: null,
         sourcePeriod: cityInflation.period,
+      },
+      {
+        id: "aburra-noise",
+        name: "Exposición urbana al ruido en el Valle de Aburrá",
+        coverage: "Cabeceras urbanas · exposición estimada de día y de noche",
+        licenseUrl: null,
+        sourceUrl: aburraNoiseReportUrl,
+        records: Object.keys(urbanNoiseExposure).length,
+        sourceTimestamp: null,
+        sourcePeriod: "2022",
       },
     ],
   };

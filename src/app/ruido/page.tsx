@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { noiseReportUrl } from "@/config/noise";
+import { aburraNoiseReportUrl, noiseReportUrl } from "@/config/noise";
 import { additionalCities } from "@/config/cities";
 import { urbanNoiseExposure } from "@/data/aburra-noise-2022";
 import { MunicipalNoiseTable } from "./municipal-noise-table";
@@ -33,7 +33,7 @@ export default function NoisePage() {
         <h2 id="municipal-noise" className="font-editorial text-2xl text-emerald-950">Ruido en el Valle de Aburrá</h2>
         <p className="mt-2 max-w-prose text-sm text-stone-700">El estudio estima qué proporción de habitantes de cada cabecera urbana estuvo expuesta por encima del umbral de su horario. Los valores resumen el área urbana de cada municipio.</p>
         <MunicipalNoiseTable profileSlugs={municipalProfileSlugs} />
-        <a href={noiseReportUrl + "#page=8"} className="mt-2 inline-block text-sm font-semibold underline underline-offset-4">Informe del Área Metropolitana · tabla 3</a>
+        <a href={aburraNoiseReportUrl} className="mt-2 inline-block text-sm font-semibold underline underline-offset-4">Informe del Área Metropolitana · tabla 3</a>
       </section>
     </main>
   );

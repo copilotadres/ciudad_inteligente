@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { additionalCities } from "@/config/cities";
 import { cityInflation } from "@/data/city-inflation";
 import { urbanNoiseExposure } from "@/data/aburra-noise-2022";
+import { aburraNoiseReportUrl } from "@/config/noise";
 import bogotaStations from "../../../../public/datos/bogota-transmilenio.json";
 import { airQualityArchive, airQualityObservations } from "@/data/aburra-air-2025";
 import { CityMapPanel } from "../city-map-panel";
@@ -51,7 +52,7 @@ export default async function CityPage({ params }: CityPageProps) {
             <li>Día · <strong>{noise.daytime} %</strong> por encima de 65 dB(A)</li>
             <li>Noche · <strong>{noise.nighttime} %</strong> por encima de 55 dB(A)</li>
           </ul>
-          <a href="https://www.metropol.gov.co/ambiental/Ruido/An%C3%A1lisis%20Indicadores%20acusticos%20por%20barrio%202023.%20Mapa%202022.pdf" className="mt-2 inline-block text-sm font-semibold underline underline-offset-4">Informe del Área Metropolitana · tabla 3</a>
+          <a href={aburraNoiseReportUrl} className="mt-2 inline-block text-sm font-semibold underline underline-offset-4">Informe del Área Metropolitana · tabla 3</a>
           <Link href="/ruido#municipios" prefetch={false} className="mt-2 block w-fit text-sm font-semibold underline underline-offset-4">Comparar municipios del Valle de Aburrá</Link>
         </section>
       )}
