@@ -6,9 +6,10 @@ import amenitySnapshot from "../../public/datos/amenities-osm.json";
 import { cityInflation } from "../data/city-inflation";
 import { urbanNoiseExposure } from "../data/aburra-noise-2022";
 import { aburraNoiseReportUrl } from "../config/noise";
+import { airQualityObservations, airQualityReportUrl } from "../data/aburra-air-2025";
 
 export interface PublicCatalogItem {
-  id: "population" | "municipal-security" | "medellin-noise" | "transport" | "amenities" | "city-ipc" | "aburra-noise";
+  id: "population" | "municipal-security" | "medellin-noise" | "transport" | "amenities" | "city-ipc" | "aburra-noise" | "aburra-air";
   name: string;
   coverage: string;
   licenseUrl: string | null;
@@ -93,6 +94,16 @@ export function buildPublicCatalog(): PublicCatalog {
         records: Object.keys(urbanNoiseExposure).length,
         sourceTimestamp: null,
         sourcePeriod: "2022",
+      },
+      {
+        id: "aburra-air",
+        name: "Calidad del aire en Envigado e Itagüí",
+        coverage: "Resúmenes de PM2,5 en estaciones de monitoreo · comparación con 2024",
+        licenseUrl: null,
+        sourceUrl: airQualityReportUrl,
+        records: Object.keys(airQualityObservations).length,
+        sourceTimestamp: null,
+        sourcePeriod: "2025",
       },
     ],
   };
