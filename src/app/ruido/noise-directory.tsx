@@ -23,6 +23,10 @@ function showLevel(value: number) {
   return value > 0 ? level.format(value) : "Sin dato";
 }
 
+function showDifference(first: number, second: number) {
+  return first > 0 && second > 0 ? level.format(Math.abs(first - second)) + " dB(A)" : "Sin datos suficientes";
+}
+
 export function NoiseDirectory() {
   const [query, setQuery] = useState("");
   const [pageIndex, setPageIndex] = useState(0);
@@ -68,9 +72,16 @@ export function NoiseDirectory() {
               </div>
             ))}
           </div>
-          {comparison.length === 2 && <div className="mt-3">
-            <CopyPageLink key={JSON.stringify(comparison.map(rowKey))} label="Copiar enlace de la comparación de ruido" />
-          </div>}
+          {comparison.length === 2 && (
+            <div className="mt-3 space-y-2 text-sm">
+              <p className="font-medium">Diferencia entre las lecturas</p>
+              <dl aria-label="Diferencia entre las lecturas" className="grid grid-cols-2 gap-2">
+                <div><dt>Día</dt><dd>{showDifference(comparison[0].day, comparison[1].day)}</dd></div>
+                <div><dt>Noche</dt><dd>{showDifference(comparison[0].night, comparison[1].night)}</dd></div>
+              </dl>
+              <CopyPageLink key={JSON.stringify(comparison.map(rowKey))} label="Copiar enlace de la comparación de ruido" />
+            </div>
+          )}
         </section>
       )}
       <label htmlFor="noise-neighborhood" className="block text-sm font-semibold text-emerald-950">Buscar barrio</label>
