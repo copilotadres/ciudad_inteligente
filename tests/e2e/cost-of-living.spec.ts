@@ -33,12 +33,17 @@ test("compara dos presupuestos sin guardar sus gastos", async ({ page }) => {
   await first.getByRole("spinbutton", { name: "Arriendo o cuota de vivienda" }).fill("1200000");
   await second.getByRole("spinbutton", { name: "Arriendo o cuota de vivienda" }).fill("900000");
   await second.getByRole("spinbutton", { name: "Transporte" }).fill("100000");
+  const income = page.getByRole("spinbutton", { name: "Ingreso neto mensual (opcional)" });
+  await income.fill("1100000");
+  await expect(first).toContainText("Te faltan $ 100.000 COP al mes");
+  await expect(second).toContainText("Te quedan $ 100.000 COP al mes");
   await expect(page.getByText("La opción B cuesta $ 200.000 COP menos al mes que la opción A.")).toBeVisible();
   await expect(page.getByText("Si los gastos se mantienen durante 12 meses, la opción B cuesta $ 2.400.000 COP menos al año que la opción A.")).toBeVisible();
   await page.getByText("Ver diferencias por gasto").click();
   await expect(page.getByText("$ 300.000 COP menos", { exact: true })).toBeVisible();
   await expect(page.getByText("$ 100.000 COP más", { exact: true })).toBeVisible();
   await page.reload();
+  await expect(income).toHaveValue("");
   await expect(first.getByRole("spinbutton", { name: "Arriendo o cuota de vivienda" })).toHaveValue("");
   await expect(second).toHaveCount(0);
 });
@@ -55,6 +60,6 @@ test("estima y limpia un presupuesto mensual", async ({ page }) => {
   await page.getByRole("spinbutton", { name: "Arriendo o cuota de vivienda" }).fill("900000");
   await page.getByRole("spinbutton", { name: "Transporte" }).fill("100000");
   await expect(page.getByRole("status")).toContainText("$ 1.000.000 COP");
-  await page.getByRole("button", { name: "Limpiar gastos" }).click();
+  await page.getByRole("button", { name: "Limpiar presupuesto" }).click();
   await expect(page.getByRole("status")).toContainText("$ 0 COP");
 });

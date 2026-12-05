@@ -19,7 +19,18 @@ function totalExpenses(expenses: Expenses) {
   return categories.reduce((sum, { key }) => sum + (expenses[key] ?? 0), 0);
 }
 
-function BudgetFields({ label, expenses, onChange }: { label: string; expenses: Expenses; onChange: (expenses: Expenses) => void }) {
+function readAmount(amount: number) {
+  return Number.isSafeInteger(amount) ? Math.max(0, amount) : undefined;
+}
+
+function BudgetFields({ label, expenses, income, onChange }: {
+  label: string;
+  expenses: Expenses;
+  income?: number;
+  onChange: (expenses: Expenses) => void;
+}) {
+  const total = totalExpenses(expenses);
+  const balance = income === undefined ? undefined : income - total;
   return (
     <fieldset className="min-w-0 rounded-xl border border-stone-200 p-3 sm:p-4">
       <legend className="px-1 text-sm font-semibold text-emerald-950">{label}</legend>
@@ -29,15 +40,20 @@ function BudgetFields({ label, expenses, onChange }: { label: string; expenses: 
             {label}
             <input type="number" min={0} step={1} inputMode="numeric" value={expenses[key] ?? ""} placeholder="0"
               onChange={(event) => {
-                const amount = event.target.valueAsNumber;
-                onChange({ ...expenses, [key]: Number.isSafeInteger(amount) ? Math.max(0, amount) : undefined });
+                onChange({ ...expenses, [key]: readAmount(event.target.valueAsNumber) });
               }}
               className="mt-1 block w-full rounded-lg border border-stone-300 px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-emerald-800" />
           </label>
         ))}
       </div>
       <output className="mt-4 block border-t border-stone-200 pt-3 text-sm text-emerald-950">
-        Total mensual <strong className="ml-2 text-lg tabular-nums">$ {formatColombianNumber(totalExpenses(expenses))} COP</strong>
+        Total mensual <strong className="ml-2 text-lg tabular-nums">$ {formatColombianNumber(total)} COP</strong>
+        {balance !== undefined && (
+          <span className="mt-1 block">
+            {balance < 0 ? "Te faltan" : "Te quedan"}{" "}
+            <strong className="tabular-nums">$ {formatColombianNumber(Math.abs(balance))} COP</strong> al mes
+          </span>
+        )}
       </output>
     </fieldset>
   );
@@ -47,6 +63,7 @@ export function MonthlyBudget() {
   const [first, setFirst] = useState<Expenses>({});
   const [second, setSecond] = useState<Expenses>({});
   const [comparing, setComparing] = useState(false);
+  const [income, setIncome] = useState<number>();
   const difference = totalExpenses(second) - totalExpenses(first);
   const hasComparison = comparing && Object.values(first).some((value) => value !== undefined) &&
     Object.values(second).some((value) => value !== undefined);
@@ -55,13 +72,20 @@ export function MonthlyBudget() {
     <section aria-labelledby="monthly-budget" className="mt-6 rounded-2xl border border-stone-200 bg-white p-5 sm:p-7">
       <h2 id="monthly-budget" className="font-editorial text-2xl text-emerald-950">Presupuesto mensual</h2>
       <p className="mt-1 text-sm text-stone-600">Ingresa valores en pesos colombianos (COP). Los campos vacíos cuentan como cero.</p>
+      <label className="mt-4 block max-w-xs text-sm font-medium text-emerald-950">
+        Ingreso neto mensual (opcional)
+        <input type="number" min={0} step={1} inputMode="numeric" value={income ?? ""}
+          onChange={(event) => setIncome(readAmount(event.target.valueAsNumber))}
+          className="mt-1 block w-full rounded-lg border border-stone-300 px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-emerald-800" />
+      </label>
+      {comparing && <p className="mt-1 text-sm text-stone-600">Se usa el mismo ingreso para ambas opciones.</p>}
       <label className="mt-3 flex w-fit items-center gap-2 text-sm font-medium text-emerald-950">
         <input type="checkbox" checked={comparing} onChange={(event) => setComparing(event.target.checked)} />
         Comparar con otro presupuesto
       </label>
       <div className={comparing ? "mt-4 grid gap-4 lg:grid-cols-2" : "mt-4"}>
-        <BudgetFields label="Opción A" expenses={first} onChange={setFirst} />
-        {comparing && <BudgetFields label="Opción B" expenses={second} onChange={setSecond} />}
+        <BudgetFields label="Opción A" expenses={first} income={income} onChange={setFirst} />
+        {comparing && <BudgetFields label="Opción B" expenses={second} income={income} onChange={setSecond} />}
       </div>
       {hasComparison && (
         <div className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-950">
@@ -95,8 +119,8 @@ export function MonthlyBudget() {
           </details>
         </div>
       )}
-      <button type="button" onClick={() => { setFirst({}); setSecond({}); }}
-        className="mt-4 text-sm font-medium text-emerald-950 underline underline-offset-4">Limpiar gastos</button>
+      <button type="button" onClick={() => { setFirst({}); setSecond({}); setIncome(undefined); }}
+        className="mt-4 text-sm font-medium text-emerald-950 underline underline-offset-4">Limpiar presupuesto</button>
     </section>
   );
 }
