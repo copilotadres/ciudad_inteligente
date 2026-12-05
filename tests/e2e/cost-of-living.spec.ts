@@ -1,5 +1,19 @@
 import { expect, test } from "@playwright/test";
 
+test("descarga el IPC por ciudad como CSV", async ({ page, request }) => {
+  await page.goto("/costo-de-vida");
+  const downloadLink = page.getByRole("link", { name: "Descargar tabla del IPC en CSV" });
+  await expect(downloadLink).toHaveAttribute("href", "/costo-de-vida/ipc.csv");
+  const response = await request.get("/costo-de-vida/ipc.csv");
+  await expect(response).toBeOK();
+  expect(response.headers()["content-type"]).toContain("text/csv");
+  expect(response.headers()["content-disposition"]).toContain("ipc-colombia.csv");
+  const rows = (await response.text()).trim().split("\r\n");
+  expect(rows).toHaveLength(25);
+  expect(rows).toContain('"Medellín";octubre de 2026;7,11');
+  expect(rows).toContain('"Nacional";octubre de 2026;6,30');
+});
+
 test("abre el dato de Medellín desde el filtro de precios", async ({ page }) => {
   await page.goto("/ciudades");
   await page.getByRole("combobox", { name: "Indicador disponible" }).selectOption("prices");
