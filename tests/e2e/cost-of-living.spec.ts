@@ -53,6 +53,14 @@ test("compara dos presupuestos sin guardar sus gastos", async ({ page }) => {
   await income.fill("1100000");
   await expect(first).toContainText("Te faltan $ 100.000 COP al mes");
   await expect(second).toContainText("Te quedan $ 100.000 COP al mes");
+  const exportLink = page.getByRole("link", { name: "Descargar presupuesto en CSV" });
+  const exportHref = await exportLink.getAttribute("href");
+  const csv = decodeURIComponent(exportHref?.split(",")[1] ?? "");
+  expect(csv).toContain("Concepto (COP al mes);Opción A;Opción B");
+  expect(csv).toContain("Saldo;-100000;100000");
+  const downloadPromise = page.waitForEvent("download");
+  await exportLink.click();
+  expect((await downloadPromise).suggestedFilename()).toBe("presupuesto-mensual.csv");
   await expect(page.getByText("La opción B cuesta $ 200.000 COP menos al mes que la opción A.")).toBeVisible();
   await expect(page.getByText("Si los gastos se mantienen durante 12 meses, la opción B cuesta $ 2.400.000 COP menos al año que la opción A.")).toBeVisible();
   await page.getByText("Ver diferencias por gasto").click();
@@ -60,6 +68,7 @@ test("compara dos presupuestos sin guardar sus gastos", async ({ page }) => {
   await expect(page.getByText("$ 100.000 COP más", { exact: true })).toBeVisible();
   await page.reload();
   await expect(income).toHaveValue("");
+  await expect(exportLink).toHaveCount(0);
   await expect(first.getByRole("spinbutton", { name: "Arriendo o cuota de vivienda" })).toHaveValue("");
   await expect(second).toHaveCount(0);
 });
