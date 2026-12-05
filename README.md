@@ -50,7 +50,7 @@ La primera versión pública cubre 16 comunas y 5 corregimientos. Incluye mapa, 
 - [ ] Verificar que el commit a publicar tenga CI en verde, incluida la comprobación pública, el build y Playwright.
 - [ ] Tras autorizar el despliegue, comprobar en la URL de Vercel que el inicio abre una ficha, el mapa carga sus capas, el comparador descarga el CSV y la página de seguridad muestra la serie municipal.
 
-`GET /api/catalog` publica un inventario breve de los conjuntos locales habilitados, sus licencias, cobertura y cantidad de registros. No usa Neon ni solicita credenciales. La respuesta conserva caché de navegador por 300 segundos y caché compartida por 86.400 segundos.
+`GET /api/catalog` publica un inventario de fuentes locales y externas, con licencias, cobertura y cantidad de registros. El inventario se genera con metadatos incluidos en el proyecto y no consulta Neon ni las fuentes externas. La respuesta conserva caché de navegador por 300 segundos y caché compartida por 86.400 segundos.
 
 La página [/datos](/datos) presenta ese catálogo con fuentes, cobertura, cantidad y licencias verificadas; los conjuntos pendientes de validación se identifican claramente. Se genera desde los datos locales y no hace consultas de base de datos en tiempo de ejecución.
 

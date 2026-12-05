@@ -1,6 +1,6 @@
 import { readLimitedJson } from "../../../../lib/read-limited-json";
 
-const service = "https://mapas.ambientebogota.gov.co/server/rest/services/Calidad_auditiva/Mapas_Estrategicos_de_Ruido_de_Bogota_DC__2018_2021/MapServer";
+import { bogotaNoiseService } from "../../../../config/noise";
 const maxLayerBytes = 16 * 1024;
 
 type Band = { status: "available"; label: string } | { status: "outside" | "unavailable" };
@@ -15,7 +15,7 @@ function bandLabel(value: unknown) {
 }
 
 async function findBand(layer: 0 | 1 | 2 | 3, lat: number, lon: number, signal: AbortSignal): Promise<Band> {
-  const url = new URL(service + "/" + layer + "/query");
+  const url = new URL(bogotaNoiseService + "/" + layer + "/query");
   url.search = new URLSearchParams({
     f: "json", geometry: lon + "," + lat, geometryType: "esriGeometryPoint", inSR: "4326",
     spatialRel: "esriSpatialRelIntersects", outFields: "rango", returnGeometry: "false",
