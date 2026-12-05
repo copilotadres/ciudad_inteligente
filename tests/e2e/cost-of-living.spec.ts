@@ -20,6 +20,8 @@ test("muestra la variación local de precios y abre la calculadora desde el mapa
   await page.goto("/ciudades/bogota");
   const prices = page.getByRole("region", { name: "Precios y presupuesto" });
   await expect(prices).toContainText(/5,89\s*% de variación anual del IPC en Bogotá/);
+  await expect(prices).toContainText("IPC nacional del mismo periodo: 6,30 %");
+  await expect(prices).toContainText("La variación de la ciudad fue 0,41 puntos porcentuales menor.");
   await prices.getByRole("link", { name: "Calcular mi presupuesto" }).click();
   await expect(page).toHaveURL(/\/costo-de-vida#monthly-budget$/);
   await expect(page.getByRole("heading", { name: "Presupuesto mensual" })).toBeVisible();
