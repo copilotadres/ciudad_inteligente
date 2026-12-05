@@ -37,7 +37,9 @@ test("el catálogo público explica la cobertura y no afirma licencias pendiente
   await expect(page.getByRole("heading", { name: "Fuentes y conjuntos de datos" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Proyección poblacional de comunas y corregimientos" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Ruido por barrios de Medellín" })).toBeVisible();
-  await expect(page.getByRole("article")).toHaveCount(7);
+  await expect(page.getByRole("article")).toHaveCount(8);
+  await expect(page.getByRole("article", { name: "Calidad del aire en Envigado e Itagüí" })
+    .getByRole("link", { name: "Abrir fuente oficial o atribución" })).toHaveAttribute("href", /siata\.gov\.co\/.*Informe_Calidad_Aire_2025_Ajustado\.pdf$/);
   await expect(page.getByRole("article", { name: "Exposición urbana al ruido en el Valle de Aburrá" })
     .getByRole("link", { name: "Abrir fuente oficial o atribución" })).toHaveAttribute("href", /portalarea\.metropol\.gov\.co\/.*Mapa%202022\.pdf$/);
   await expect(page.getByRole("article", { name: "Variación anual del IPC por ciudad" })).toContainText("octubre de 2026");

@@ -14,6 +14,7 @@ it("describe los conjuntos públicos disponibles sin credenciales ni Neon", () =
     "amenities",
     "city-ipc",
     "aburra-noise",
+    "aburra-air",
   ]);
   expect(catalog.datasets.find((item) => item.id === "population")?.records).toBe(21);
   expect(catalog.datasets.find((item) => item.id === "population")?.coverage)

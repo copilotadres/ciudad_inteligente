@@ -6,7 +6,7 @@ import { cityInflation } from "@/data/city-inflation";
 import { urbanNoiseExposure } from "@/data/aburra-noise-2022";
 import { aburraNoiseReportUrl } from "@/config/noise";
 import bogotaStations from "../../../../public/datos/bogota-transmilenio.json";
-import { airQualityArchive, airQualityObservations } from "@/data/aburra-air-2025";
+import { airQualityReportUrl, airQualityObservations } from "@/data/aburra-air-2025";
 import { CityMapPanel } from "../city-map-panel";
 
 type CityPageProps = { params: Promise<{ ciudad: string }> };
@@ -74,7 +74,7 @@ export default async function CityPage({ params }: CityPageProps) {
           <h2 id="local-air" className="font-editorial text-2xl text-emerald-950">Calidad del aire en 2025</h2>
           <p className="mt-2 max-w-prose text-sm text-stone-800">{air}</p>
           <p className="mt-1 text-sm text-stone-600">PM2,5 son partículas finas. La comparación corresponde a estaciones de monitoreo.</p>
-          <a href={airQualityArchive} className="mt-2 inline-block text-sm font-semibold underline underline-offset-4">Informe anual 2025 del Área Metropolitana · figura 70</a>
+          <a href={airQualityReportUrl} className="mt-2 inline-block text-sm font-semibold underline underline-offset-4">Informe anual 2025 del Área Metropolitana · figura 70</a>
         </section>
       )}
       <section aria-labelledby="city-coverage" className="mt-5">
