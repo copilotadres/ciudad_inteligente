@@ -11,6 +11,7 @@ test("comparte la comparación de dos barrios y la recupera al abrir el enlace",
   const comparison = page.getByRole("region", { name: "Comparación de ruido" });
   await expect(comparison).toContainText("57,31 dB(A)");
   await expect(comparison).toContainText("54,07 dB(A)");
+  await expect(comparison.locator("dl[aria-label='Diferencia entre las lecturas']")).toContainText("3,24 dB(A)");
   await comparison.getByRole("button", { name: "Copiar enlace de la comparación de ruido" }).click();
   await expect(comparison.getByText("Enlace copiado.", { exact: true })).toBeVisible();
   const link = await page.evaluate(() => navigator.clipboard.readText());
