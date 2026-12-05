@@ -19,6 +19,9 @@ test("combina la búsqueda por departamento con el filtro de indicadores", async
   await indicator.selectOption("air");
   await expect(page.getByRole("link", { name: /Envigado.*Calidad del aire/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Girardota/ })).toHaveCount(0);
+  await page.getByRole("link", { name: /Envigado.*Calidad del aire/ }).click();
+  await expect(page).toHaveURL(/\/ciudades\/envigado#local-air$/);
+  await expect(page.getByRole("heading", { name: "Calidad del aire en 2025" })).toBeVisible();
 });
 
 test("muestra la exposición urbana al ruido de Itagüí", async ({ page }) => {

@@ -16,6 +16,17 @@ const indicators = { noise: "Ruido ambiental", air: "Calidad del aire", prices: 
 type Indicator = keyof typeof indicators;
 const indicatorKeys: Indicator[] = ["noise", "air", "prices", "security"];
 
+function cityDestination(slug: string, indicator: Indicator | "") {
+  if (indicator === "security") return "/seguridad";
+  if (slug === "medellin") return indicator === "noise" ? "/ruido" : "/";
+
+  const city = `/ciudades/${slug}`;
+  if (indicator === "noise" && slug !== "bogota") return city + "#local-noise";
+  if (indicator === "air") return city + "#local-air";
+  if (indicator === "prices") return city + "#local-prices";
+  return city;
+}
+
 function normalize(text: string) {
   return text.trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 }
@@ -61,7 +72,7 @@ export function CityDirectory({ cities }: { cities: DirectoryCity[] }) {
             <ul className="mt-2 divide-y divide-stone-200 border-y border-stone-200">
               {localCities.map((city) => (
                 <li key={city.slug}>
-                  <Link href={indicator === "security" ? "/seguridad" : city.slug === "medellin" ? "/" : `/ciudades/${city.slug}`} prefetch={false} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 text-emerald-950 hover:underline">
+                  <Link href={cityDestination(city.slug, indicator)} prefetch={false} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 text-emerald-950 hover:underline">
                     <span className="font-semibold">{city.name}</span>
                     <span className="text-sm text-stone-700">
                       {indicatorKeys.filter((key) => city[key]).map((key) =>
