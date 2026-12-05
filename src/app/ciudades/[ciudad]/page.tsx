@@ -10,6 +10,7 @@ import { airQualityReportUrl, airQualityObservations } from "@/data/aburra-air-2
 import { CityMapPanel } from "../city-map-panel";
 
 type CityPageProps = { params: Promise<{ ciudad: string }> };
+const ipcDecimal = new Intl.NumberFormat("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export const dynamicParams = false;
 export const dynamic = "force-static";
@@ -31,6 +32,7 @@ export default async function CityPage({ params }: CityPageProps) {
   const air = airQualityObservations[city.slug];
   const noise = Object.entries(urbanNoiseExposure).find(([slug]) => slug === city.slug)?.[1];
   const inflation = cityInflation.cities.find(({ slug }) => slug === city.slug);
+  const nationalGap = inflation ? Math.round((inflation.annual - cityInflation.national) * 100) / 100 : 0;
   const annualPercent = inflation && new Intl.NumberFormat("es-CO", {
     style: "percent",
     minimumFractionDigits: 2,
@@ -61,6 +63,11 @@ export default async function CityPage({ params }: CityPageProps) {
           <h2 id="local-prices" className="font-editorial text-2xl text-emerald-950">Precios y presupuesto</h2>
           <p className="mt-2 text-sm text-stone-800">
             <strong className="tabular-nums">{annualPercent}</strong> de variación anual del IPC en {city.name} · {cityInflation.period}.
+          </p>
+          <p className="mt-1 text-sm text-stone-800">
+            IPC nacional del mismo periodo: <strong className="tabular-nums">{ipcDecimal.format(cityInflation.national)} %</strong>.{" "}
+            {nationalGap === 0 ? "La variación coincide con la nacional." :
+              `La variación de la ciudad fue ${ipcDecimal.format(Math.abs(nationalGap))} puntos porcentuales ${nationalGap > 0 ? "mayor" : "menor"}.`}
           </p>
           <p className="mt-1 text-sm text-stone-600">El DANE compara los precios de su canasta con los del mismo mes del año anterior.</p>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium text-emerald-950">
