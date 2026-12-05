@@ -41,6 +41,7 @@ export default function CostOfLivingPage() {
           </tfoot>
         </table>
         <a className="mt-2 inline-block text-sm font-medium underline underline-offset-4" href={cityInflation.source}>Anexo oficial del DANE</a>
+        <a className="ml-4 mt-2 inline-block text-sm font-medium underline underline-offset-4" href="/costo-de-vida/ipc.csv" download>Descargar tabla del IPC en CSV</a>
       </section>
       <section aria-labelledby="budget-sources" className="mt-8 border-t border-stone-300 pt-5">
         <h2 id="budget-sources" className="font-editorial text-2xl text-emerald-950">Referencias para tu presupuesto en Medellín</h2>
