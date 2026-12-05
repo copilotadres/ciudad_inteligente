@@ -34,6 +34,7 @@ test("compara dos presupuestos sin guardar sus gastos", async ({ page }) => {
   await second.getByRole("spinbutton", { name: "Arriendo o cuota de vivienda" }).fill("900000");
   await second.getByRole("spinbutton", { name: "Transporte" }).fill("100000");
   await expect(page.getByText("La opción B cuesta $ 200.000 COP menos al mes que la opción A.")).toBeVisible();
+  await expect(page.getByText("Si los gastos se mantienen durante 12 meses, la opción B cuesta $ 2.400.000 COP menos al año que la opción A.")).toBeVisible();
   await page.getByText("Ver diferencias por gasto").click();
   await expect(page.getByText("$ 300.000 COP menos", { exact: true })).toBeVisible();
   await expect(page.getByText("$ 100.000 COP más", { exact: true })).toBeVisible();

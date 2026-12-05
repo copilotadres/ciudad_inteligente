@@ -69,6 +69,13 @@ export function MonthlyBudget() {
             {difference === 0 ? "Las dos opciones tienen el mismo total mensual." :
               "La opción B cuesta $ " + formatColombianNumber(Math.abs(difference)) + " COP " + (difference > 0 ? "más" : "menos") + " al mes que la opción A."}
           </p>
+          {difference !== 0 && (
+            <p className="mt-1 text-stone-700">
+              Si los gastos se mantienen durante 12 meses, la opción B cuesta{" "}
+              <strong className="tabular-nums">$ {formatColombianNumber(Math.abs(difference) * 12)} COP</strong>{" "}
+              {difference > 0 ? "más" : "menos"} al año que la opción A.
+            </p>
+          )}
           <details className="mt-2">
             <summary className="cursor-pointer font-medium">Ver diferencias por gasto</summary>
             <p className="mt-2 text-stone-700">Cada diferencia indica cuánto cambia el gasto mensual al pasar de A a B.</p>
