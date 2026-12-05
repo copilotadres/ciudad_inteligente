@@ -17,6 +17,7 @@ function rowKey({ name, page }: NoiseRow) {
 }
 
 const rowsByKey = new Map(ordered.map((row) => [rowKey(row), row]));
+const pageSize = 20;
 
 function showLevel(value: number) {
   return value > 0 ? level.format(value) : "Sin dato";
@@ -24,12 +25,15 @@ function showLevel(value: number) {
 
 export function NoiseDirectory() {
   const [query, setQuery] = useState("");
+  const [pageIndex, setPageIndex] = useState(0);
   const params = useSearchParams();
   const comparison = [...new Set([params.get("barrio1"), params.get("barrio2")])].flatMap((key) => {
     const row = key && rowsByKey.get(key);
     return row ? [row] : [];
   });
   const rows = ordered.filter(({ name }) => matchesTerritory({ name, code: "" }, query));
+  const offset = pageIndex * pageSize;
+  const visibleRows = rows.slice(offset, offset + pageSize);
 
   function updateComparison(next: NoiseRow[]) {
     const url = new URL(window.location.href);
@@ -70,13 +74,25 @@ export function NoiseDirectory() {
         </section>
       )}
       <label htmlFor="noise-neighborhood" className="block text-sm font-semibold text-emerald-950">Buscar barrio</label>
-      <input id="noise-neighborhood" type="search" value={query} onChange={(event) => setQuery(event.target.value)}
+      <input id="noise-neighborhood" type="search" value={query} onChange={(event) => {
+        setQuery(event.target.value);
+        setPageIndex(0);
+      }}
         placeholder="Ej. Carlos E. Restrepo" className="mt-2 w-full max-w-md rounded-lg border border-stone-300 px-3 py-2 text-base" />
       <p role="status" className="mt-2 text-sm text-stone-600">
-        {rows.length === 0 ? "No hay coincidencias en el estudio." : rows.length === 1 ? "1 registro" : rows.length + " registros"}
+        {rows.length === 0 ? "No hay coincidencias en el estudio." : rows.length === 1 ? "1 registro" :
+          `Registros ${offset + 1} a ${offset + visibleRows.length} de ${rows.length}`}
       </p>
+      {rows.length > pageSize && (
+        <nav aria-label="Páginas de resultados de ruido" className="mt-2 flex gap-2 text-sm">
+          <button type="button" disabled={pageIndex === 0} onClick={() => setPageIndex(pageIndex - 1)}
+            className="rounded-md border border-stone-300 px-3 py-2 disabled:text-stone-500">Anterior</button>
+          <button type="button" disabled={offset + pageSize >= rows.length} onClick={() => setPageIndex(pageIndex + 1)}
+            className="rounded-md border border-stone-300 px-3 py-2 disabled:text-stone-500">Siguiente</button>
+        </nav>
+      )}
       {rows.length > 0 && (
-        <div className="mt-3 max-h-[29rem] overflow-auto">
+        <div key={pageIndex} className="mt-3 max-h-[29rem] overflow-auto">
           <table className="w-full text-sm">
             <caption className="sr-only">Indicadores de ruido de día y noche por barrio</caption>
             <thead className="sticky top-0 bg-white text-emerald-950">
@@ -87,7 +103,7 @@ export function NoiseDirectory() {
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
-              {rows.map((row) => {
+              {visibleRows.map((row) => {
                 const { name, day, night, page } = row;
                 const selected = comparison.some((item) => rowKey(item) === rowKey(row));
                 return <tr key={rowKey(row)}>
