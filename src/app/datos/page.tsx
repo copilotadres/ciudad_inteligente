@@ -53,8 +53,8 @@ export default function DataCatalogPage() {
                   <dd>{numberFormatter.format(dataset.records)}</dd>
                 </div>
                 <div>
-                  <dt className="font-semibold text-emerald-950">Fecha de corte</dt>
-                  <dd>{formatSourceDate(dataset.sourceTimestamp)}</dd>
+                  <dt className="font-semibold text-emerald-950">{dataset.sourcePeriod ? "Periodo" : "Fecha de corte"}</dt>
+                  <dd>{dataset.sourcePeriod ?? formatSourceDate(dataset.sourceTimestamp)}</dd>
                 </div>
                 <div>
                   <dt className="font-semibold text-emerald-950">Licencia</dt>

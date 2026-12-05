@@ -37,7 +37,8 @@ test("el catálogo público explica la cobertura y no afirma licencias pendiente
   await expect(page.getByRole("heading", { name: "Fuentes y conjuntos de datos" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Proyección poblacional de comunas y corregimientos" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Ruido por barrios de Medellín" })).toBeVisible();
-  await expect(page.getByRole("article")).toHaveCount(5);
+  await expect(page.getByRole("article")).toHaveCount(6);
+  await expect(page.getByRole("article", { name: "Variación anual del IPC por ciudad" })).toContainText("octubre de 2026");
   await expect(page.getByRole("link", { name: "CC BY-SA 4.0" }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: "ODbL 1.0" }).first()).toBeVisible();
   await expect(page.getByText("No verificada para este conjunto")).toBeVisible();

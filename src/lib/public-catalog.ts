@@ -3,15 +3,17 @@ import securityAnnual from "../data/security-annual.json";
 import { populationReference } from "../data/population";
 import transportSnapshot from "../../public/datos/transport-osm.json";
 import amenitySnapshot from "../../public/datos/amenities-osm.json";
+import { cityInflation } from "../data/city-inflation";
 
 export interface PublicCatalogItem {
-  id: "population" | "municipal-security" | "medellin-noise" | "transport" | "amenities";
+  id: "population" | "municipal-security" | "medellin-noise" | "transport" | "amenities" | "city-ipc";
   name: string;
   coverage: string;
   licenseUrl: string | null;
   sourceUrl: string;
   records: number;
   sourceTimestamp: string | null;
+  sourcePeriod?: string;
 }
 
 export interface PublicCatalog {
@@ -69,6 +71,16 @@ export function buildPublicCatalog(): PublicCatalog {
         sourceUrl: "https://www.openstreetmap.org/copyright",
         records: amenitySnapshot.points.length,
         sourceTimestamp: amenitySnapshot.sourceTimestamp,
+      },
+      {
+        id: "city-ipc",
+        name: "Variación anual del IPC por ciudad",
+        coverage: `Colombia · ${cityInflation.cities.length} ciudades, otras áreas urbanas agrupadas y total nacional`,
+        licenseUrl: null,
+        sourceUrl: cityInflation.source,
+        records: cityInflation.cities.length + 2,
+        sourceTimestamp: null,
+        sourcePeriod: cityInflation.period,
       },
     ],
   };

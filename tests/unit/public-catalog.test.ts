@@ -12,6 +12,7 @@ it("describe los conjuntos públicos disponibles sin credenciales ni Neon", () =
     "medellin-noise",
     "transport",
     "amenities",
+    "city-ipc",
   ]);
   expect(catalog.datasets.find((item) => item.id === "population")?.records).toBe(21);
   expect(catalog.datasets.find((item) => item.id === "population")?.coverage)
@@ -20,6 +21,11 @@ it("describe los conjuntos públicos disponibles sin credenciales ni Neon", () =
   expect(catalog.datasets.find((item) => item.id === "medellin-noise")?.records).toBe(271);
   expect(catalog.datasets.find((item) => item.id === "transport")?.records).toBe(47);
   expect(catalog.datasets.find((item) => item.id === "amenities")?.records).toBe(474);
+  expect(catalog.datasets.find((item) => item.id === "city-ipc")).toMatchObject({
+    records: 24,
+    sourcePeriod: "octubre de 2026",
+    licenseUrl: null,
+  });
   expect(catalog.datasets.find((item) => item.id === "medellin-noise")?.licenseUrl).toBeNull();
 });
 
