@@ -1,5 +1,9 @@
 # Progreso
 
+## 6 de diciembre de 2026
+
+- F3-01: la cobertura del mapa identifica la referencia DANE–Medellín del contrato de 2020, enlaza sus metadatos y licencia CC BY-SA 4.0, y aclara que esa fecha no confirma una actualización vigente. La revisión de las capas POT 3/4 no encontró crédito/licencia en los metadatos de capa; la fecha observada en sus registros es de 2014. La alternativa catastral CC BY 4.0 aún carece de vigencia y clasificación institucional verificables. No se añadieron geometrías y F2-03/F3-01 siguen bloqueadas para barrios y veredas.
+
 ## 3 de diciembre de 2026
 
 - F9-01: la ficha de Bogotá carga el archivo estático de TransMilenio (24 KB sin compresión) únicamente al activar la capa. Al volver a habilitarla, reutiliza los datos en memoria. Se mantienen la selección de estaciones cercanas y la consulta de ruido independiente. No requiere funciones, consultas a Neon ni variables nuevas.

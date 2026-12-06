@@ -161,6 +161,11 @@ test("ofrece las proyecciones oficiales aunque no haya conexión a Neon", async 
   await expect(coverage).toContainText("Barrio: 0");
   await expect(coverage).toContainText("Vereda: 0");
   await expect(coverage).toContainText("Sin límites publicados para Barrio y Vereda.");
+  await expect(coverage).toContainText("La fecha identifica el producto de referencia; no confirma que los límites estén actualizados.");
+  await expect(coverage.getByRole("link", { name: "producto DANE–Medellín del contrato de 2020" }))
+    .toHaveAttribute("href", /ec0cb4a3-5774-4eb3-8cd4-d0b4ec1c6682/);
+  await expect(coverage.getByRole("link", { name: "CC BY-SA 4.0" }))
+    .toHaveAttribute("href", "https://creativecommons.org/licenses/by-sa/4.0/");
   const externalBoundaries = coverage.getByRole("link", { name: "Consultar barrios y veredas en ArcGIS" });
   await expect(externalBoundaries).toHaveAttribute("target", "_blank");
   await expect(externalBoundaries).toHaveAttribute("rel", "noopener noreferrer");
