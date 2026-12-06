@@ -18,6 +18,9 @@ async function main() {
   const expectedRoutes = [
     ...publicRoutes,
     ...additionalCities.map(({ slug }) => `/ciudades/${slug}`),
+    "/api/catalog",
+    "/costo-de-vida/ipc.csv",
+    "/ruido/municipios.csv",
   ];
   const missingRoutes = findMissingStaticRoutes(parsed.routes, expectedRoutes);
   if (missingRoutes.length > 0) {
