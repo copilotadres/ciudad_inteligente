@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CopyPageLink } from "@/components/copy-page-link";
-import { matchesTerritory, municipalBoundaryViewerUrl, resolvePopulationYear, territoryKinds, type TerritoryCollection, type TerritoryKind } from "@/config/map";
+import { matchesTerritory, municipalBoundaryViewerUrl, populationMetadata, resolvePopulationYear, sourceLicense, territoryKinds, type TerritoryCollection, type TerritoryKind } from "@/config/map";
 
 import type { MapPoint, TransportMode, TransportSnapshot, TransportStop } from "@/config/transport";
 import { TransportControls } from "./transport-controls";
@@ -216,6 +216,12 @@ export default function Explorer() {
                 <li key={value}>{territoryKinds[value]}: {coverage.get(value) ?? 0}</li>
               ))}
             </ul>
+            <p className="mt-2 text-stone-700">
+              La referencia de comunas y corregimientos procede del{" "}
+              <a href={populationMetadata} className="font-semibold underline underline-offset-2">producto DANE–Medellín del contrato de 2020</a>{" "}
+              con licencia <a href={sourceLicense} className="font-semibold underline underline-offset-2">CC BY-SA 4.0</a>.
+              La fecha identifica el producto de referencia; no confirma que los límites estén actualizados.
+            </p>
             {unavailableKinds.length > 0 && (
               <p className="mt-2 text-stone-700">
                 Sin límites publicados para {unavailableKinds.map((value) => territoryKinds[value]).join(" y ")}.
