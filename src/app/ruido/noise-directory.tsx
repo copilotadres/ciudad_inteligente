@@ -3,12 +3,13 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CopyPageLink } from "@/components/copy-page-link";
-import { matchesTerritory } from "@/config/map";
+import { normalizeTerritoryName } from "@/config/map";
 import { noiseReportUrl } from "@/config/noise";
 import noise from "@/data/medellin-noise-2022.json";
 
 const level = new Intl.NumberFormat("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const ordered = noise.filter(({ name }) => name !== "Total").sort((a, b) => a.name.localeCompare(b.name, "es-CO"));
+const searchableRows = ordered.map((row) => ({ row, normalizedName: normalizeTerritoryName(row.name) }));
 const repeatedNames = new Set(ordered.filter((row, index) => row.name === ordered[index - 1]?.name).map(({ name }) => name));
 type NoiseRow = (typeof noise)[number];
 
@@ -57,7 +58,8 @@ export function NoiseDirectory() {
     const row = key && rowsByKey.get(key);
     return row ? [row] : [];
   });
-  const rows = ordered.filter(({ name }) => matchesTerritory({ name, code: "" }, query));
+  const search = normalizeTerritoryName(query.trim());
+  const rows = search ? searchableRows.filter(({ normalizedName }) => normalizedName.includes(search)).map(({ row }) => row) : ordered;
   const offset = pageIndex * pageSize;
   const visibleRows = rows.slice(offset, offset + pageSize);
 
