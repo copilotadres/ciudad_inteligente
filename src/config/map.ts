@@ -28,7 +28,7 @@ export type TerritoryCollection = FeatureCollection<Polygon | MultiPolygon, MapT
 export const populationStartYear = 2018;
 export const populationEndYear = 2030;
 
-function normalizeTerritoryName(value: string) {
+export function normalizeTerritoryName(value: string) {
   return value.toLocaleLowerCase("es-CO").normalize("NFD").replace(/\p{Diacritic}/gu, "");
 }
 
