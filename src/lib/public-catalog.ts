@@ -7,9 +7,11 @@ import { cityInflation } from "../data/city-inflation";
 import { urbanNoiseExposure } from "../data/aburra-noise-2022";
 import { aburraNoiseReportUrl, bogotaNoiseService } from "../config/noise";
 import { airQualityObservations, airQualityReportUrl } from "../data/aburra-air-2025";
+import { bogotaTransitSource } from "../config/bogota-transit";
+import bogotaStations from "../../public/datos/bogota-transmilenio.json";
 
 export interface PublicCatalogItem {
-  id: "population" | "municipal-security" | "medellin-noise" | "transport" | "amenities" | "city-ipc" | "aburra-noise" | "aburra-air" | "bogota-noise";
+  id: "population" | "municipal-security" | "medellin-noise" | "transport" | "amenities" | "city-ipc" | "aburra-noise" | "aburra-air" | "bogota-noise" | "bogota-transit";
   name: string;
   coverage: string;
   licenseUrl: string | null;
@@ -114,6 +116,15 @@ export function buildPublicCatalog(): PublicCatalog {
         records: 4,
         sourceTimestamp: null,
         sourcePeriod: "2018–2021",
+      },
+      {
+        id: "bogota-transit",
+        name: "Estaciones troncales de TransMilenio",
+        coverage: "Bogotá · estaciones registradas como existentes y operativas, incluidas las que tienen obras",
+        licenseUrl: bogotaTransitSource.license,
+        sourceUrl: bogotaTransitSource.url,
+        records: bogotaStations.length,
+        sourceTimestamp: bogotaTransitSource.date,
       },
     ],
   };
