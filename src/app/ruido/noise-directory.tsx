@@ -23,8 +23,16 @@ function showLevel(value: number) {
   return value > 0 ? level.format(value) : "Sin dato";
 }
 
-function showDifference(first: number, second: number) {
-  return first > 0 && second > 0 ? level.format(Math.abs(first - second)) + " dB(A)" : "Sin datos suficientes";
+function readingName({ name, page }: NoiseRow) {
+  return repeatedNames.has(name) ? name + " · PDF pág. " + page : name;
+}
+
+function showDifference(first: NoiseRow, second: NoiseRow, period: "day" | "night") {
+  if (first[period] <= 0 || second[period] <= 0) return "Sin datos suficientes";
+  const difference = first[period] - second[period];
+  if (difference === 0) return "Misma lectura";
+  const higher = difference > 0 ? first : second;
+  return level.format(Math.abs(difference)) + " dB(A) más en " + readingName(higher);
 }
 
 function comparisonCsv(rows: NoiseRow[]) {
@@ -74,7 +82,7 @@ export function NoiseDirectory() {
               <div key={rowKey(row)} className="rounded-lg bg-white p-3 text-sm">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <a className="font-semibold underline underline-offset-2" href={noiseReportUrl + "#page=" + row.page}>
-                    {row.name}{repeatedNames.has(row.name) && " · PDF pág. " + row.page}
+                    {readingName(row)}
                   </a>
                   <button type="button" className="text-xs underline" aria-label={"Quitar " + row.name + " de la comparación"}
                     onClick={() => updateComparison(comparison.filter((item) => rowKey(item) !== rowKey(row)))}>Quitar</button>
@@ -90,8 +98,8 @@ export function NoiseDirectory() {
             <div className="mt-3 space-y-2 text-sm">
               <p className="font-medium">Diferencia entre las lecturas</p>
               <dl aria-label="Diferencia entre las lecturas" className="grid grid-cols-2 gap-2">
-                <div><dt>Día</dt><dd>{showDifference(comparison[0].day, comparison[1].day)}</dd></div>
-                <div><dt>Noche</dt><dd>{showDifference(comparison[0].night, comparison[1].night)}</dd></div>
+                <div><dt>Día</dt><dd>{showDifference(comparison[0], comparison[1], "day")}</dd></div>
+                <div><dt>Noche</dt><dd>{showDifference(comparison[0], comparison[1], "night")}</dd></div>
               </dl>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <CopyPageLink key={JSON.stringify(comparison.map(rowKey))} label="Copiar enlace de la comparación de ruido" />
