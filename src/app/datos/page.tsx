@@ -17,6 +17,7 @@ const consultations = {
     { href: "/ciudades/itagui#local-air", label: "Consultar el aire en Itagüí" },
   ],
   "bogota-noise": [{ href: "/ciudades/bogota", label: "Consultar el mapa de ruido de Bogotá" }],
+  "bogota-transit": [{ href: "/ciudades/bogota", label: "Consultar estaciones en el mapa de Bogotá" }],
 } satisfies Record<PublicCatalogItem["id"], { href: string; label: string }[]>;
 
 const numberFormatter = new Intl.NumberFormat("es-CO");

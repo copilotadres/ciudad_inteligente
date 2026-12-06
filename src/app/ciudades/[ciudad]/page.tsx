@@ -5,6 +5,7 @@ import { additionalCities } from "@/config/cities";
 import { cityInflation } from "@/data/city-inflation";
 import { urbanNoiseExposure } from "@/data/aburra-noise-2022";
 import { aburraNoiseReportUrl } from "@/config/noise";
+import { bogotaTransitSource } from "@/config/bogota-transit";
 import bogotaStations from "../../../../public/datos/bogota-transmilenio.json";
 import { airQualityReportUrl, airQualityObservations } from "@/data/aburra-air-2025";
 import { CityMapPanel } from "../city-map-panel";
@@ -104,8 +105,9 @@ export default async function CityPage({ params }: CityPageProps) {
         {city.slug === "bogota" && (
           <p className="mt-2 text-sm text-stone-700">
             Estaciones existentes y operativas según el registro, incluidas las que tienen obras.{" "}
-            <a className="underline underline-offset-4" href="https://datosabiertos.bogota.gov.co/dataset/estaciones-troncales-de-transmilenio1">Fuente de la capa · TransMilenio S.A.</a>{" "}
-            (<a className="underline underline-offset-4" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Fecha del dato en el catálogo: 2 de julio de 2026.
+            <a className="underline underline-offset-4" href={bogotaTransitSource.url}>Fuente de la capa · TransMilenio S.A.</a>{" "}
+            (<a className="underline underline-offset-4" href={bogotaTransitSource.license}>CC BY 4.0</a>). Fecha del dato en el catálogo:{" "}
+            <time dateTime={bogotaTransitSource.date}>{new Intl.DateTimeFormat("es-CO", { dateStyle: "long", timeZone: "UTC" }).format(new Date(bogotaTransitSource.date))}</time>.
             Consulta el operador para confirmar cierres y horarios.
           </p>
         )}

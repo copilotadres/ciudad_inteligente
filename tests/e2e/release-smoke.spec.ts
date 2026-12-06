@@ -121,7 +121,7 @@ test("la API pública presenta el catálogo sin credenciales ni Neon", { tag: "@
     credentialsRequired: false,
     neonRequired: false,
   });
-  expect(catalog.datasets).toHaveLength(9);
+  expect(catalog.datasets).toHaveLength(10);
   expect(catalog.datasets.find((item: { id: string }) => item.id === "medellin-noise").licenseUrl).toBeNull();
 });
 
