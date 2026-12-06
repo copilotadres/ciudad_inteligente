@@ -30,7 +30,9 @@ test("comparte la comparación de dos barrios y la recupera al abrir el enlace",
   expect(csv.trim().split("\r\n")).toHaveLength(3);
   expect(csv).toContain('"Andalucía";2022;60,53;57,31;');
   expect(csv).toContain("#page=30");
-  await expect(comparison.locator("dl[aria-label='Diferencia entre las lecturas']")).toContainText("3,24 dB(A)");
+  const difference = comparison.locator("dl[aria-label='Diferencia entre las lecturas']");
+  await expect(difference).toContainText("4,13 dB(A) más en Andalucía");
+  await expect(difference).toContainText("3,24 dB(A) más en Andalucía");
   await comparison.getByRole("button", { name: "Copiar enlace de la comparación de ruido" }).click();
   await expect(comparison.getByText("Enlace copiado.", { exact: true })).toBeVisible();
   const link = await page.evaluate(() => navigator.clipboard.readText());
@@ -40,6 +42,9 @@ test("comparte la comparación de dos barrios y la recupera al abrir el enlace",
   await expect(comparison).toContainText("54,07 dB(A)");
   await comparison.getByRole("button", { name: "Quitar Andalucía de la comparación" }).click();
   await expect(comparison).not.toContainText("Andalucía");
+  await search.fill("Parque Norte");
+  await page.getByRole("button", { name: "Agregar Parque Norte a la comparación" }).click();
+  await expect(difference.getByText("Sin datos suficientes", { exact: true })).toHaveCount(2);
 });
 
 test("recupera el barrio de ruido desde el enlace y lo limpia al cambiar de comuna", async ({ page }) => {
