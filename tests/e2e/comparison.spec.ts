@@ -130,6 +130,11 @@ test("compara tres zonas verificadas y conserva la tercera en la serie y el CSV"
   await page.getByText("Ver serie anual completa", { exact: true }).click();
   const history = page.getByRole("table", { name: "Serie anual de habitantes proyectados" });
   await expect(history.getByRole("columnheader", { name: "San Sebastián de Palmitas" })).toBeVisible();
+  const chart = page.getByRole("group", { name: /gráfico de Popular y Santa Cruz y San Sebastián de Palmitas/ });
+  await expect(chart.getByRole("button", { name: "2018" })).toHaveAttribute(
+    "aria-label",
+    /2018: Popular: 136\.986 habitantes proyectados; Santa Cruz: 113\.064 habitantes proyectados; San Sebastián de Palmitas: [\d.]+ habitantes proyectados/,
+  );
   await page.reload();
   await expect(page.getByLabel("Tercera zona (opcional)")).toHaveValue("50");
 });

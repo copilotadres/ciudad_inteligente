@@ -105,7 +105,12 @@ function PopulationSeriesChart({ zones, year, onYearChange }: {
         <div role="group" aria-label={`Elegir año en el gráfico de ${zoneNames}`}
           className="grid min-w-[38rem] gap-1 p-1" style={{ gridTemplateColumns: `repeat(${years.length}, minmax(0, 1fr))` }}>
           {values.map(({ year: item, totals }) => (
-            <button key={item} type="button" aria-pressed={item === year} onClick={() => onYearChange(item)}
+            <button key={item} type="button" aria-pressed={item === year}
+              aria-label={`${item}: ${zones.map((zone, index) => {
+                const total = totals[index];
+                return `${zone.name}: ${total === undefined ? "Sin datos" : formatColombianNumber(total) + " habitantes proyectados"}`;
+              }).join("; ")}`}
+              onClick={() => onYearChange(item)}
               className="cursor-pointer rounded hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-emerald-800 aria-pressed:bg-emerald-50">
               <span aria-hidden="true" className="flex h-28 items-end justify-center gap-1 border-b border-stone-300 px-1">
                 {totals.map((total, index) => (
