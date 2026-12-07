@@ -89,7 +89,7 @@ function PopulationSeriesChart({ zones, year, onYearChange }: {
     totals: zones.map((zone) => populationProjection(zone.projections, item)),
   }));
   const maximum = Math.max(1, ...values.flatMap(({ totals }) => totals.map((total) => total ?? 0)));
-  const colors = ["bg-emerald-700", "bg-indigo-600", "bg-amber-500"];
+  const colors = ["bg-emerald-700", "bg-indigo-600", "bg-amber-700"];
   const zoneNames = zones.map(({ name }) => name).join(" y ");
 
   return (
