@@ -37,7 +37,7 @@ export function ZoneDirectory({ groups }: { groups: ZoneGroup[] }) {
               {zones.map(({ code, name }) => (
                 <li key={code}>
                   <Link className="inline-block py-2 text-sm text-emerald-900 underline underline-offset-4"
-                    href={{ pathname: "/mapa", query: { zona: kind + ":" + code } }}>
+                    href={{ pathname: "/mapa", query: { zona: kind + ":" + code } }} prefetch={false}>
                     {name}
                   </Link>
                 </li>
