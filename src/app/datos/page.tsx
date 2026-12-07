@@ -77,7 +77,9 @@ export default function DataCatalogPage() {
                   <dt className="font-semibold text-emerald-950">Licencia</dt>
                   <dd>
                     {dataset.licenseUrl ? (
-                      <a href={dataset.licenseUrl} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+                      <a href={dataset.licenseUrl} target="_blank" rel="noreferrer"
+                        aria-label={`Licencia ${getLicenseName(dataset.licenseUrl)} de ${dataset.name}; abre en una pestaña nueva`}
+                        className="underline underline-offset-4">
                         {getLicenseName(dataset.licenseUrl)}
                       </a>
                     ) : (
@@ -88,7 +90,9 @@ export default function DataCatalogPage() {
                 <div>
                   <dt className="font-semibold text-emerald-950">Fuente</dt>
                   <dd>
-                    <a href={dataset.sourceUrl} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+                    <a href={dataset.sourceUrl} target="_blank" rel="noreferrer"
+                      aria-label={`Abrir fuente de ${dataset.name} en una pestaña nueva`}
+                      className="underline underline-offset-4">
                       Abrir fuente oficial o atribución
                     </a>
                   </dd>
@@ -96,7 +100,8 @@ export default function DataCatalogPage() {
               </dl>
               <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold text-emerald-950">
                 {consultations[dataset.id].map(({ href, label }) => (
-                  <Link key={href} href={href} prefetch={false} className="underline underline-offset-4">{label}</Link>
+                  <Link key={href} href={href} prefetch={false} aria-label={`${label}: ${dataset.name}`}
+                    className="underline underline-offset-4">{label}</Link>
                 ))}
               </div>
             </article>
