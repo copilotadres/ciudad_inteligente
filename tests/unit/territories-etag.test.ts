@@ -1,0 +1,52 @@
+import { afterEach, expect, it, vi } from "vitest";
+
+afterEach(() => {
+  vi.doUnmock("pg");
+  vi.unstubAllEnvs();
+  vi.resetModules();
+});
+
+it("revalida con ETag la respuesta territorial que incluye la base de datos", async () => {
+  const queries: string[] = [];
+  const client = {
+    query: vi.fn(async (query: string) => {
+      queries.push(query);
+      return { rows: [] };
+    }),
+    release: vi.fn(),
+  };
+  vi.doMock("pg", () => ({
+    Pool: class {
+      on() {
+        return this;
+      }
+
+      async connect() {
+        return client;
+      }
+    },
+  }));
+  vi.stubEnv("DATABASE_URL", "postgres://reader:reader@localhost/test");
+  vi.resetModules();
+
+  const { GET } = await import("../../src/app/api/territories/route");
+  const first = await GET(new Request("http://localhost/api/territories"));
+  const etag = first.headers.get("ETag");
+
+  expect(first.status).toBe(200);
+  if (!etag) throw new Error("La respuesta territorial no incluyó ETag.");
+  expect(etag).toMatch(/^W\/"[a-f0-9]{64}"$/);
+  expect((await first.json()).features).toHaveLength(21);
+
+  const second = await GET(new Request("http://localhost/api/territories", {
+    headers: { "If-None-Match": etag },
+  }));
+
+  expect(second.status).toBe(304);
+  expect(second.headers.get("ETag")).toBe(etag);
+  expect(second.headers.get("Cache-Control")).toBe(
+    "public, max-age=300, s-maxage=86400, stale-while-revalidate=86400",
+  );
+  expect(await second.text()).toBe("");
+  expect(queries.filter((query) => query.includes("territories_in_bounds"))).toHaveLength(2);
+});

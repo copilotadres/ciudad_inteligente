@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import { populationReference } from "@/data/population";
 import { medellinBounds, type TerritoryCollection } from "@/config/map";
-import { jsonWithCache, publicCacheControl } from "@/lib/http-cache";
+import { publicCacheControl } from "@/lib/http-cache";
 
 type TerritoryFeature = TerritoryCollection["features"][number];
 type BoundaryRow = Omit<TerritoryFeature["properties"], "updatedAt"> & Pick<TerritoryFeature, "geometry"> & { updatedAt: Date | null };
@@ -19,6 +19,23 @@ function referenceResponse(maxAge: number, sharedMaxAge: number, staleWhileReval
       "Cache-Control": publicCacheControl(maxAge, sharedMaxAge, staleWhileRevalidate),
     },
   });
+}
+
+function conditionalJsonResponse(data: unknown, request: Request) {
+  const body = JSON.stringify(data);
+  const tag = '"' + createHash("sha256").update(body).digest("hex") + '"';
+  const etag = "W/" + tag;
+  const validators = request.headers.get("if-none-match");
+  const matches = validators?.trim() === "*" ||
+    validators?.split(",").some((value) => value.trim().replace(/^W\//, "") === tag);
+  const headers = {
+    "Content-Type": "application/json",
+    "Cache-Control": publicCacheControl(300, 86_400, 86_400),
+    ETag: etag,
+  };
+  return matches
+    ? new Response(null, { status: 304, headers })
+    : new Response(body, { headers });
 }
 
 export async function GET(request: Request) {
@@ -75,7 +92,7 @@ export async function GET(request: Request) {
       type: "FeatureCollection",
       features: [...features.values()],
     };
-    return jsonWithCache(result, 300, 86_400, 86_400);
+    return conditionalJsonResponse(result, request);
   } catch {
     discard = true;
     return referenceResponse(15, 300, 300);

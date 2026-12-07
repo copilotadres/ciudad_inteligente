@@ -2,6 +2,7 @@
 
 ## 7 de diciembre de 2026
 
+- F9-01: las respuestas territoriales que combinan Neon con la referencia local ahora incluyen ETag débil y admiten `If-None-Match`; una representación sin cambios devuelve 304 sin cuerpo y conserva la caché pública existente. Esto reduce la transferencia al revalidar, pero no evita la consulta a Neon. Una prueba unitaria simula la ruta con base de datos y verifica ambos estados.
 - F9-01: las opciones interactivas del gráfico anual de población ahora anuncian su año y los valores de cada zona, incluido «Sin datos», con nombres y formato local para tecnologías de asistencia. Se verificó con Playwright que el nombre accesible incluya correctamente los tres territorios comparados; no añade consultas ni cambia la presentación visual.
 - F9-01: se oscureció la tercera serie del gráfico anual para que las tres muestras de color alcancen contraste no textual WCAG de 3:1 sobre blanco. Playwright mide los colores CSS renderizados y verifica tanto el contraste como que las tres series sigan siendo distintas.
 - F9-01: los enlaces repetidos del catálogo `/datos` ahora identifican el conjunto al que pertenecen y, en enlaces externos, avisan que abren una pestaña nueva. Se conserva el texto visible y la generación estática, sin añadir consultas ni dependencias.
