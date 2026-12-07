@@ -4,7 +4,7 @@ import { transportModes, transportSource, type MapPoint, type TransportMode, typ
 
 import { formatTransportDistance, nearestTransportStops } from "@/services/transport-proximity";
 
-export function TransportControls({ enabled, loading, error, toggle, mode, chooseMode, selected, select, snapshot, proximityPoint, pickingPoint, startPicking, clearPoint }: {
+export function TransportControls({ enabled, loading, error, toggle, mode, chooseMode, selected, select, snapshot, proximityPoint, pickingPoint, startPicking, startPickingButtonRef, clearPoint }: {
   enabled: boolean;
   loading: boolean;
   error: boolean;
@@ -17,6 +17,7 @@ export function TransportControls({ enabled, loading, error, toggle, mode, choos
   proximityPoint: MapPoint | undefined;
   pickingPoint: boolean;
   startPicking: () => void;
+  startPickingButtonRef: (element: HTMLButtonElement | null) => void;
   clearPoint: () => void;
 }) {
   const stops = snapshot.stops.filter((stop) => stop.mode === mode);
@@ -39,7 +40,7 @@ export function TransportControls({ enabled, loading, error, toggle, mode, choos
           </select>
           <div className="my-3 rounded-lg bg-stone-50 p-2.5">
             <div className="flex flex-wrap gap-3 text-sm font-medium">
-              <button type="button" className="text-emerald-900 underline" disabled={pickingPoint} onClick={startPicking}>
+              <button ref={startPickingButtonRef} type="button" className="text-emerald-900 underline" disabled={pickingPoint} onClick={startPicking}>
                 Elegir punto de partida
               </button>
               {(proximityPoint || pickingPoint) && (

@@ -12,7 +12,7 @@ export default function CityMap({ center, stations, point, picking, onPick }: {
   stations?: CityStation[];
   point: MapPoint | undefined;
   picking: boolean;
-  onPick: (point: MapPoint) => void;
+  onPick: (point: MapPoint, source: "map" | "center") => void;
 }) {
   return (
     <MapContainer center={[...center]} zoom={12} minZoom={9} scrollWheelZoom={false} zoomControl={false}
