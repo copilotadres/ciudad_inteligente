@@ -53,6 +53,17 @@ export function CityMapPanel({ name, center, stationCount, noiseEnabled }: { nam
     (query === "noise" ? noisePickerButton : stationPickerButton).current?.focus();
   }, [picking]);
 
+  useEffect(() => {
+    if (picking === undefined) return;
+    function cancelPicking(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      restorePickerFocus.current = picking;
+      setPicking(undefined);
+    }
+    window.addEventListener("keydown", cancelPicking);
+    return () => window.removeEventListener("keydown", cancelPicking);
+  }, [picking]);
+
   async function toggleStations(checked: boolean) {
     if (!checked) {
       setShowStations(false);

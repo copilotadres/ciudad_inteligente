@@ -110,6 +110,11 @@ test("consulta una banda de ruido y comparte el punto con su jornada", async ({ 
   const noisePicker = page.getByRole("button", { name: "Consultar ruido en un punto" });
   await noisePicker.click();
   await expect(page.getByRole("status")).toContainText("Haz clic en el mapa o usa su centro para consultar el ruido.");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("status")).toHaveCount(0);
+  await expect(noisePicker).toBeFocused();
+  await noisePicker.click();
+  await expect(page.getByRole("status")).toContainText("Haz clic en el mapa o usa su centro para consultar el ruido.");
   await page.getByRole("button", { name: "Usar centro del mapa" }).press("Enter");
   await expect(page.getByText("Haz clic en el mapa o usa su centro para consultar el ruido.", { exact: true })).toHaveCount(0);
   await expect(noisePicker).toBeFocused();
@@ -163,6 +168,11 @@ test("abre el mapa y la fuente de Bogotá desde el directorio nacional", async (
   expect((await stationResponse).ok()).toBe(true);
   await expect(page.locator(".city-transit-stop")).toHaveCount(145);
   const stationPicker = page.getByRole("button", { name: "Buscar estaciones cercanas" });
+  await stationPicker.click();
+  await expect(page.getByRole("status")).toContainText("Haz clic en el mapa o usa su centro para buscar estaciones cercanas.");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("status")).toHaveCount(0);
+  await expect(stationPicker).toBeFocused();
   await stationPicker.click();
   await expect(page.getByRole("status")).toContainText("Haz clic en el mapa o usa su centro para buscar estaciones cercanas.");
   await page.getByRole("button", { name: "Usar centro del mapa" }).press("Enter");
