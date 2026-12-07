@@ -106,6 +106,30 @@ test("compara dos zonas verificadas de forma pública y cambia el año", async (
   await expect(page.getByLabel("Año", { exact: true })).toHaveValue("2018");
 });
 
+test("abre una ficha del mapa desde la comparación sin precargar las otras zonas", async ({ page }) => {
+  const prefetchedMaps: string[] = [];
+  page.on("request", (request) => {
+    if (request.headers()["next-router-prefetch"] === "1") {
+      const url = new URL(request.url());
+      if (url.pathname === "/mapa" && url.searchParams.has("zona")) {
+        prefetchedMaps.push(url.pathname + url.search);
+      }
+    }
+  });
+
+  await page.goto("/comparador?zona1=01&zona2=02&anio=2018");
+  await page.waitForLoadState("networkidle");
+  prefetchedMaps.length = 0;
+  const popular = page.getByRole("link", { name: "Popular", exact: true });
+  await popular.scrollIntoViewIfNeeded();
+  await page.waitForLoadState("networkidle");
+  expect(prefetchedMaps).toEqual([]);
+  await popular.click();
+  await expect(page).toHaveURL(/zona=comuna%3A01/);
+  await expect(page.getByRole("region", { name: "Ficha territorial" })
+    .getByRole("heading", { name: "Popular", exact: true })).toBeVisible();
+});
+
 test("compara tres zonas verificadas y conserva la tercera en la serie y el CSV", async ({ page }) => {
   await page.goto("/comparador?zona1=01&zona2=02&anio=2018");
   await page.getByRole("button", { name: "Agregar tercera zona" }).click();
