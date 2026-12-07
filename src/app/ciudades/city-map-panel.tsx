@@ -102,6 +102,11 @@ export function CityMapPanel({ name, center, stationCount, noiseEnabled }: { nam
           {stationStatus && <p role="status">
             {stationStatus === "loading" ? "Cargando estaciones…" : "No se pudieron cargar las estaciones. Activa la capa para reintentar."}
           </p>}
+          {picking && <p role="status">
+            {picking === "noise"
+              ? "Haz clic en el mapa o usa su centro para consultar el ruido."
+              : "Haz clic en el mapa o usa su centro para buscar estaciones cercanas."}
+          </p>}
           {stations && showStations && (
             <button ref={stationPickerButton} type="button" onClick={() => setPicking(picking === "stations" ? undefined : "stations")} className="rounded-lg border border-emerald-800 px-3 py-2 font-medium">
               {picking === "stations" ? "Cancelar selección" : "Buscar estaciones cercanas"}
