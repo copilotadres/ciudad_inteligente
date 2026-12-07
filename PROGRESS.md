@@ -207,3 +207,7 @@ Las páginas de ciudades, fichas de ciudad, costo de vida, seguridad y ruido que
 ## Precarga bajo demanda desde el mapa
 
 La navegación principal de `/mapa` aplaza la precarga de sus destinos públicos hasta que la persona elige una ruta. Así se evita transferir datos y recursos de páginas que no visita, sin cambiar la navegación; una prueba de navegador comprueba que esos destinos no se precarguen y que `/datos` siga abriendo al seleccionarlo.
+
+## Precarga de fichas desde el directorio de zonas
+
+Los enlaces a las 21 fichas del mapa en `/zonas` ya no activan precargas antes de que la persona elija una. Esto evita transferir repetidamente datos de navegación para zonas que no visita y no cambia la apertura de la ficha seleccionada. La prueba de navegador comprueba que el mapa no se precargue y que la selección siga funcionando. Pasaron ESLint, TypeScript, 51 pruebas unitarias, build, 32 rutas estáticas y las 63 pruebas de navegador con un worker; la primera ejecución paralela tuvo dos fallos en pruebas no relacionadas, que pasaron al repetir la suite en serie.

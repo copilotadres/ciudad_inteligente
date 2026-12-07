@@ -56,9 +56,23 @@ test("busca un corregimiento desde el directorio sin escribir tildes", async ({ 
 });
 
 test("abre una ficha territorial desde el directorio", async ({ page }) => {
+  const prefetchedMaps: string[] = [];
+  page.on("request", (request) => {
+    if (request.headers()["next-router-prefetch"] === "1") {
+      const url = new URL(request.url());
+      if (url.pathname === "/mapa") prefetchedMaps.push(url.pathname + url.search);
+    }
+  });
+
   await page.goto("/zonas");
+  await page.waitForLoadState("networkidle");
+  prefetchedMaps.length = 0;
   await page.getByText("Comunas (16)", { exact: true }).click();
-  await page.getByRole("link", { name: "Popular", exact: true }).click();
+  const popular = page.getByRole("link", { name: "Popular", exact: true });
+  await popular.scrollIntoViewIfNeeded();
+  await page.waitForLoadState("networkidle");
+  expect(prefetchedMaps).toEqual([]);
+  await popular.click();
   await expect(page).toHaveURL(/zona=comuna%3A01/);
   await expect(page.getByRole("region", { name: "Ficha territorial" })
     .getByRole("heading", { name: "Popular", exact: true })).toBeVisible();
