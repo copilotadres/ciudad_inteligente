@@ -156,3 +156,39 @@ test("restaura una comparación compartida y guarda los cambios en su URL", asyn
   await page.reload();
   await expect(page.getByRole("table", { name: "Habitantes proyectados en 2030" })).toBeVisible();
 });
+
+test("mantiene el contraste WCAG de las series del gráfico", async ({ page }) => {
+  await page.goto("/comparador?zona1=01&zona2=02&anio=2018");
+  await page.getByRole("button", { name: "Agregar tercera zona" }).click();
+  await page.getByLabel("Tercera zona (opcional)").selectOption("50");
+  await page.getByText("Ver serie anual completa", { exact: true }).click();
+
+  const chart = page.getByRole("group", { name: /gráfico de Popular y Santa Cruz y San Sebastián/ });
+  const figure = page.locator("figure").filter({ has: chart });
+  const colors = await figure.locator("figcaption > span > span").evaluateAll((swatches) =>
+    swatches.map((swatch) => {
+      const cssColor = getComputedStyle(swatch).backgroundColor;
+      const context = document.createElement("canvas").getContext("2d");
+      if (!context) throw new Error("Canvas 2D context is unavailable");
+      context.fillStyle = cssColor;
+      context.fillRect(0, 0, 1, 1);
+      const pixel = context.getImageData(0, 0, 1, 1).data;
+      return { cssColor, red: pixel[0], green: pixel[1], blue: pixel[2] };
+    }),
+  );
+  expect(colors).toHaveLength(3);
+  expect(new Set(colors.map(({ cssColor }) => cssColor)).size).toBe(3);
+
+  const contrastRatios = colors.map(({ red, green, blue }) => {
+    const linearize = (channel: number) => {
+      const value = channel / 255;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    };
+    const luminance = 0.2126 * linearize(red) + 0.7152 * linearize(green) + 0.0722 * linearize(blue);
+    return 1.05 / (luminance + 0.05);
+  });
+
+  for (const [index, ratio] of contrastRatios.entries()) {
+    expect(ratio, `${colors[index].cssColor} against white`).toBeGreaterThanOrEqual(3);
+  }
+});
