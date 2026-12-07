@@ -3,6 +3,7 @@
 ## 7 de diciembre de 2026
 
 - F9-01: las opciones interactivas del gráfico anual de población ahora anuncian su año y los valores de cada zona, incluido «Sin datos», con nombres y formato local para tecnologías de asistencia. Se verificó con Playwright que el nombre accesible incluya correctamente los tres territorios comparados; no añade consultas ni cambia la presentación visual.
+- F9-01: los enlaces repetidos del catálogo `/datos` ahora identifican el conjunto al que pertenecen y, en enlaces externos, avisan que abren una pestaña nueva. Se conserva el texto visible y la generación estática, sin añadir consultas ni dependencias.
 
 ## 6 de diciembre de 2026
 
