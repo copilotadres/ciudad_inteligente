@@ -1,5 +1,9 @@
 # Progreso
 
+## 7 de diciembre de 2026
+
+- F9-01: las opciones interactivas del gráfico anual de población ahora anuncian su año y los valores de cada zona, incluido «Sin datos», con nombres y formato local para tecnologías de asistencia. Se verificó con Playwright que el nombre accesible incluya correctamente los tres territorios comparados; no añade consultas ni cambia la presentación visual.
+
 ## 6 de diciembre de 2026
 
 - F3-01: la cobertura del mapa identifica la referencia DANE–Medellín del contrato de 2020, enlaza sus metadatos y licencia CC BY-SA 4.0, y aclara que esa fecha no confirma una actualización vigente. La revisión de las capas POT 3/4 no encontró crédito/licencia en los metadatos de capa; la fecha observada en sus registros es de 2014. La alternativa catastral CC BY 4.0 aún carece de vigencia y clasificación institucional verificables. No se añadieron geometrías y F2-03/F3-01 siguen bloqueadas para barrios y veredas.
