@@ -13,14 +13,14 @@ const pointIcon = divIcon({
 export function ProximityPoint({ point, picking, onPick }: {
   point: MapPoint | undefined;
   picking: boolean;
-  onPick: (point: MapPoint) => void;
+  onPick: (point: MapPoint, source: "map" | "center") => void;
 }) {
   const map = useMap();
   useMapEvents({
     click(event) {
       const target = event.originalEvent.target;
       if (picking && !(target instanceof Element && target.closest("button, .leaflet-control"))) {
-        onPick({ lat: event.latlng.lat, lon: event.latlng.lng });
+        onPick({ lat: event.latlng.lat, lon: event.latlng.lng }, "map");
       }
     },
   });
@@ -33,7 +33,7 @@ export function ProximityPoint({ point, picking, onPick }: {
             event.stopPropagation();
             map.invalidateSize({ pan: false });
             const center = map.getCenter();
-            onPick({ lat: center.lat, lon: center.lng });
+            onPick({ lat: center.lat, lon: center.lng }, "center");
           }}>
           Usar centro del mapa
         </button>

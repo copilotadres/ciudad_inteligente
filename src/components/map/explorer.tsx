@@ -50,11 +50,20 @@ export default function Explorer() {
   const [selectedStop, setSelectedStop] = useState<TransportStop>();
   const [proximityPoint, setProximityPoint] = useState<MapPoint>();
   const [pickingPoint, setPickingPoint] = useState(false);
-  function pickPoint(point: MapPoint) {
+  const pointPickerButton = useRef<HTMLButtonElement>(null);
+  const restorePointPickerFocus = useRef(false);
+  function pickPoint(point: MapPoint, source: "map" | "center") {
+    if (source === "center") restorePointPickerFocus.current = true;
     setProximityPoint(point);
     setPickingPoint(false);
     setSelectedStop(undefined);
   }
+  useEffect(() => {
+    if (!pickingPoint && restorePointPickerFocus.current) {
+      restorePointPickerFocus.current = false;
+      pointPickerButton.current?.focus();
+    }
+  }, [pickingPoint]);
   const stops = showTransport ? transport.stops.filter((stop) => stop.mode === transportMode) : [];
   const [projectionYear, setProjectionYear] = useState(() => resolvePopulationYear(undefined));
   const [kind, setKind] = useState<TerritoryKind>("comuna");
@@ -266,6 +275,7 @@ export default function Explorer() {
           mode={transportMode} chooseMode={(mode) => { setTransportMode(mode); setSelectedStop(undefined); }}
           selected={selectedStop} select={setSelectedStop} snapshot={transport}
           proximityPoint={proximityPoint} pickingPoint={pickingPoint} startPicking={() => setPickingPoint(true)}
+          startPickingButtonRef={(element) => { pointPickerButton.current = element; }}
           clearPoint={() => { setProximityPoint(undefined); setPickingPoint(false); }} />
       </section>
       <section aria-label="Mapa interactivo de Medellín" className="isolate col-start-1 row-start-1 h-[49vh] min-h-80 overflow-hidden rounded-2xl border border-stone-200 bg-stone-200 lg:col-start-2 lg:h-[70vh]">

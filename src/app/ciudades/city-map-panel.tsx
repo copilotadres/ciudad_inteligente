@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { MapPoint } from "@/config/transport";
 import { formatTransportDistance, nearestTransportStops } from "@/services/transport-proximity";
 import type { CityStation } from "./city-map";
@@ -32,9 +32,26 @@ export function CityMapPanel({ name, center, stationCount, noiseEnabled }: { nam
   const [stations, setStations] = useState<CityStation[]>();
   const [stationStatus, setStationStatus] = useState<"loading" | "error">();
   const [picking, setPicking] = useState<MapQuery>();
+  const noisePickerButton = useRef<HTMLButtonElement>(null);
+  const stationPickerButton = useRef<HTMLButtonElement>(null);
+  const restorePickerFocus = useRef<MapQuery | undefined>(undefined);
   const [localSelection, setSelection] = useState<Selection | null>();
   const selection = localSelection === undefined && linkedPoint ? { point: linkedPoint, query: "noise" as const } : localSelection;
   const nearby = selection?.query === "stations" && stations ? nearestTransportStops(selection.point, stations) : [];
+
+  function pickPoint(point: MapPoint, source: "map" | "center") {
+    if (!picking) return;
+    if (source === "center") restorePickerFocus.current = picking;
+    setSelection({ point, query: picking });
+    setPicking(undefined);
+  }
+
+  useEffect(() => {
+    if (picking !== undefined || restorePickerFocus.current === undefined) return;
+    const query = restorePickerFocus.current;
+    restorePickerFocus.current = undefined;
+    (query === "noise" ? noisePickerButton : stationPickerButton).current?.focus();
+  }, [picking]);
 
   async function toggleStations(checked: boolean) {
     if (!checked) {
@@ -72,7 +89,7 @@ export function CityMapPanel({ name, center, stationCount, noiseEnabled }: { nam
       {(stationCount || noiseEnabled) && (
         <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-emerald-950">
           {noiseEnabled && (
-            <button type="button" onClick={() => setPicking(picking === "noise" ? undefined : "noise")}
+            <button ref={noisePickerButton} type="button" onClick={() => setPicking(picking === "noise" ? undefined : "noise")}
               className="rounded-lg bg-emerald-950 px-3 py-2 font-medium text-white">
               {picking === "noise" ? "Cancelar consulta de ruido" : "Consultar ruido en un punto"}
             </button>
@@ -86,7 +103,7 @@ export function CityMapPanel({ name, center, stationCount, noiseEnabled }: { nam
             {stationStatus === "loading" ? "Cargando estaciones…" : "No se pudieron cargar las estaciones. Activa la capa para reintentar."}
           </p>}
           {stations && showStations && (
-            <button type="button" onClick={() => setPicking(picking === "stations" ? undefined : "stations")} className="rounded-lg border border-emerald-800 px-3 py-2 font-medium">
+            <button ref={stationPickerButton} type="button" onClick={() => setPicking(picking === "stations" ? undefined : "stations")} className="rounded-lg border border-emerald-800 px-3 py-2 font-medium">
               {picking === "stations" ? "Cancelar selección" : "Buscar estaciones cercanas"}
             </button>
           )}
@@ -95,7 +112,7 @@ export function CityMapPanel({ name, center, stationCount, noiseEnabled }: { nam
       )}
       <section aria-label={`Mapa interactivo de ${name}`} className="isolate h-[55vh] min-h-80 overflow-hidden rounded-2xl border border-stone-200 bg-stone-200">
         <CityMap center={linkedPoint ? [linkedPoint.lat, linkedPoint.lon] : center} stations={showStations ? stations : undefined} point={selection?.point} picking={Boolean(picking)}
-          onPick={(point) => { if (picking) setSelection({ point, query: picking }); setPicking(undefined); }} />
+          onPick={pickPoint} />
       </section>
       {selection?.query === "noise" && <BogotaNoiseResult key={selection.point.lat + ":" + selection.point.lon} point={selection.point}
         initialSchedule={localSelection === undefined && params.get("jornada") === "dominical" ? "dominical" : "ordinaria"} />}

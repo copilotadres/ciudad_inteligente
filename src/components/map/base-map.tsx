@@ -33,7 +33,7 @@ export default function BaseMap({ data, selected, select, stops, selectedStop, s
   selectStop: (stop: TransportStop) => void;
   proximityPoint: MapPoint | undefined;
   pickingPoint: boolean;
-  pickPoint: (point: MapPoint) => void;
+  pickPoint: (point: MapPoint, source: "map" | "center") => void;
 }) {
   return (
     <MapContainer bounds={bounds} minZoom={10} scrollWheelZoom={false} zoomControl={false}

@@ -269,7 +269,8 @@ test("ordena paradas cercanas desde un punto y las recalcula al cambiar de modo"
   await expect(nearest).toHaveCount(0);
   await expect(map.locator(".proximity-point")).toHaveCount(0);
   await transport.getByRole("button", { name: "Elegir punto de partida" }).click();
-  await map.locator(".leaflet-container").click({ position: { x: 220, y: 190 } });
+  await map.getByRole("button", { name: "Usar centro del mapa" }).press("Enter");
+  await expect(transport.getByRole("button", { name: "Elegir punto de partida" })).toBeFocused();
   await expect(map.locator(".proximity-point")).toBeVisible();
   await expect(nearest.getByRole("listitem")).toHaveCount(3);
 });

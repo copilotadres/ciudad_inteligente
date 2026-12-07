@@ -107,8 +107,10 @@ test("consulta una banda de ruido y comparte el punto con su jornada", async ({ 
     });
   });
   await page.goto("/ciudades/bogota");
-  await page.getByRole("button", { name: "Consultar ruido en un punto" }).click();
-  await page.getByRole("button", { name: "Usar centro del mapa" }).click();
+  const noisePicker = page.getByRole("button", { name: "Consultar ruido en un punto" });
+  await noisePicker.click();
+  await page.getByRole("button", { name: "Usar centro del mapa" }).press("Enter");
+  await expect(noisePicker).toBeFocused();
   const noise = page.getByRole("region", { name: "Ruido en el punto elegido" });
   await expect(noise.getByText("65,1–70 dB(A)")).toBeVisible();
   await expect(noise.getByText("Fuera de cobertura")).toBeVisible();
@@ -158,8 +160,10 @@ test("abre el mapa y la fuente de Bogotá desde el directorio nacional", async (
   await toggle.check();
   expect((await stationResponse).ok()).toBe(true);
   await expect(page.locator(".city-transit-stop")).toHaveCount(145);
-  await page.getByRole("button", { name: "Buscar estaciones cercanas" }).click();
-  await page.getByRole("button", { name: "Usar centro del mapa" }).click();
+  const stationPicker = page.getByRole("button", { name: "Buscar estaciones cercanas" });
+  await stationPicker.click();
+  await page.getByRole("button", { name: "Usar centro del mapa" }).press("Enter");
+  await expect(stationPicker).toBeFocused();
   const nearby = page.getByRole("region", { name: "Estaciones más cercanas" });
   await expect(nearby.getByRole("listitem")).toHaveCount(3);
   await expect(nearby.getByRole("listitem").first()).toContainText(/\d+\s*(m|km)/);
