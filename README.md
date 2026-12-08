@@ -46,7 +46,7 @@ La licencia vectorial de CartografiaBase 9/10 no está confirmada. Ejecuta la de
 
 Los pushes a Git tienen desactivado el despliegue automático mediante vercel.json. Cuando esté lista la configuración de producción, el despliegue será un paso explícito.
 
-La primera versión pública cubre 16 comunas y 5 corregimientos. Incluye mapa, fichas, proyecciones de población, comparador, descargas CSV, transporte y servicios de OpenStreetMap y seguridad a escala municipal. El comparador usa datos locales prerenderizados y restaura las selecciones compartidas desde la URL en el cliente. Las fuentes y licencias se documentan en el [catálogo de datos](docs/DATA_SOURCES.md).
+La primera versión pública cubre 16 comunas y 5 corregimientos. Incluye mapa, fichas, proyecciones de población, comparador, descargas CSV, transporte y servicios de OpenStreetMap y seguridad a escala municipal. El comparador usa datos locales prerenderizados y restaura las selecciones compartidas desde la URL en el cliente. Las fichas del mapa enlazadas desde la comparación se solicitan al elegir una zona, no se precargan para todas las filas visibles. Las fuentes y licencias se documentan en el [catálogo de datos](docs/DATA_SOURCES.md).
 
 - [ ] Verificar que el commit a publicar tenga CI en verde, incluida la comprobación pública, el build y Playwright.
 - [ ] Tras autorizar el despliegue, comprobar en la URL de Vercel que el inicio abre una ficha, el mapa carga sus capas, el comparador descarga el CSV y la página de seguridad muestra la serie municipal.
