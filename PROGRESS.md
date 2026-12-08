@@ -213,3 +213,7 @@ La navegación principal de `/mapa` aplaza la precarga de sus destinos públicos
 ## Precarga de fichas desde el directorio de zonas
 
 Los enlaces a las 21 fichas del mapa en `/zonas` ya no activan precargas antes de que la persona elija una. Esto evita transferir repetidamente datos de navegación para zonas que no visita y no cambia la apertura de la ficha seleccionada. La prueba de navegador comprueba que el mapa no se precargue y que la selección siga funcionando. Pasaron ESLint, TypeScript, 51 pruebas unitarias, build, 32 rutas estáticas y las 63 pruebas de navegador con un worker; la primera ejecución paralela tuvo dos fallos en pruebas no relacionadas, que pasaron al repetir la suite en serie.
+
+## Indicador de página en la tabla de ruido
+
+La tabla de ruido muestra la página actual y el total de páginas junto a los controles Anterior y Siguiente. Cada botón conserva el nombre visible y ahora indica qué región de resultados controla, y el indicador se anuncia al cambiar de página. La prueba de navegador verifica que el rango y la página coincidan al avanzar.
