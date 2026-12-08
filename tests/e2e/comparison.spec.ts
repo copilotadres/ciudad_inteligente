@@ -62,6 +62,22 @@ test("comparte las zonas y el año aunque se usen los valores iniciales", async 
   }
 });
 
+test("anuncia la alternativa cuando no se puede copiar el enlace", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: () => Promise.reject(new Error("denied")) },
+    });
+  });
+  await page.goto("/comparador");
+  await page.getByRole("button", { name: "Copiar enlace de la comparación" }).click();
+  await expect(page.getByText(
+    "No se pudo copiar automáticamente. Puedes seleccionar y copiar el enlace que aparece a continuación.",
+    { exact: true },
+  )).toBeVisible();
+  await expect(page.getByLabel("Selecciona y copia este enlace.")).toHaveValue(/\/comparador\?/);
+});
+
 test("compara dos zonas verificadas de forma pública y cambia el año", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Comparar población" }).click();

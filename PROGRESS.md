@@ -10,6 +10,7 @@
 - F9-01: se oscureció la tercera serie del gráfico anual para que las tres muestras de color alcancen contraste no textual WCAG de 3:1 sobre blanco. Playwright mide los colores CSS renderizados y verifica tanto el contraste como que las tres series sigan siendo distintas.
 - F9-01: los enlaces repetidos del catálogo `/datos` ahora identifican el conjunto al que pertenecen y, en enlaces externos, avisan que abren una pestaña nueva. Se conserva el texto visible y la generación estática, sin añadir consultas ni dependencias.
 - F9-01: al elegir el centro del mapa para consultar ruido o buscar paradas cercanas, el foco de teclado vuelve al control que inició la selección después de guardar el punto. Las pruebas de navegador activan el selector de centro con Enter y verifican el foco en ambos mapas.
+- F9-01: si el navegador bloquea la copia de un enlace compartido, la alternativa para seleccionar el URL ahora se anuncia en la región viva, además de mostrarse en pantalla. Una prueba de Playwright simula el rechazo del portapapeles y comprueba el anuncio y el campo seleccionable; no añade consultas ni dependencias.
 
 ## 6 de diciembre de 2026
 

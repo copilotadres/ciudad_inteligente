@@ -27,7 +27,11 @@ export function CopyPageLink({ label, disabled, parameters }: {
         className="rounded-lg border border-emerald-800 px-3 py-2 text-sm font-medium text-emerald-900 disabled:opacity-50">
         {label}
       </button>
-      <p aria-live="polite" className="text-xs text-stone-700">{result?.copied && "Enlace copiado."}</p>
+      <p aria-live="polite" className="text-xs text-stone-700">
+        {result && (result.copied
+          ? "Enlace copiado."
+          : "No se pudo copiar automáticamente. Puedes seleccionar y copiar el enlace que aparece a continuación.")}
+      </p>
       {result && !result.copied && (
         <label className="mt-2 block text-xs text-stone-700">
           Selecciona y copia este enlace.
